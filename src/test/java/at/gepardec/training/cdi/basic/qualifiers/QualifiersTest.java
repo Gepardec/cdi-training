@@ -19,6 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 @Tag("exercise")
 @EnableAutoWeld
+// QualifiersController ist @RequestScoped -> daher aktivieren wir für diesen Test einen @RequestScoped-Kontext.
 @ActivateScopes(RequestScoped.class)
 @AddBeanClasses({
         QualifiersController.class,
@@ -27,6 +28,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 })
 class QualifiersTest {
 
+    // QualifiersController injiziert Jakarta-MVC Models. Da im reinen Unit-Test kein Web-Server läuft,
+    // stellen wir Models hier über eine kleine @Produces-Methode direkt für den Test bereit.
     @Produces
     @RequestScoped
     Models produceModels() {
@@ -41,13 +44,14 @@ class QualifiersTest {
 
     @Test
     void controller_shouldInjectQualifiedCircleAndRectangle() {
+        // Ruft die Controller-Methode wie beim Seitenaufruf auf; sie schreibt die injizierten Klassennamen ins Model.
         controller.get();
 
         assertThat(models.get("circle"))
-                .as("Field 'circle' in QualifiersController should receive a Circle instance")
+                .as("Das Feld 'circle' im QualifiersController muss eine Circle-Instanz erhalten")
                 .isEqualTo("Circle");
         assertThat(models.get("rectangle"))
-                .as("Field 'rectangle' in QualifiersController should receive a Rectangle instance (add a @Qualifier and remove @Alternative)")
+                .as("Das Feld 'rectangle' im QualifiersController muss eine Rectangle-Instanz erhalten (eigenen @Qualifier anlegen und @Alternative entfernen)")
                 .isEqualTo("Rectangle");
     }
 }

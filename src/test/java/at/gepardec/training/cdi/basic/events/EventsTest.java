@@ -2,15 +2,12 @@ package at.gepardec.training.cdi.basic.events;
 
 import at.gepardec.training.cdi.LoggerProducer;
 import jakarta.enterprise.event.Event;
-import jakarta.enterprise.event.ObservesAsync;
-import jakarta.enterprise.event.Reception;
 import jakarta.inject.Inject;
 import org.jboss.weld.junit5.auto.AddBeanClasses;
 import org.jboss.weld.junit5.auto.EnableAutoWeld;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.Method;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -30,19 +27,22 @@ class EventsTest {
     @Inject
     Event<String> textEvent;
 
+    @Inject
+    EventObserver eventObserver;
+
     @Test
     void asyncEvent_shouldBeDeliveredWithoutExistingObserverInstance() throws Exception {
-        Method observeMethod = EventObserver.class.getDeclaredMethod("observe", String.class);
-        ObservesAsync annotation = observeMethod.getParameters()[0].getAnnotation(ObservesAsync.class);
+        // fireAsync() startet die Event-Verarbeitung asynchron in einem separaten Thread und liefert eine CompletionStage.
+        // Mit .toCompletableFuture().get(5, TimeUnit.SECONDS) wartet der Test maximal 5 Sekunden, bis alle
+        // asynchronen Observer (inkl. Thread.sleep(3000) in EventObserver) fertig abgearbeitet wurden.
+        // Wichtig: eventObserver wird vorher bewusst nicht aufgerufen, damit die CDI-Bean zu diesem Zeitpunkt noch nicht
+        // existiert -> bei Reception.IF_EXISTS wird das Event daher NICHT zugestellt.
+        textEvent.fireAsync("Hello CDI")
+                .toCompletableFuture()
+                .get(5, TimeUnit.SECONDS);
 
-        assertThat(annotation)
-                .as("EventObserver.observe(String) must be annotated with @ObservesAsync")
-                .isNotNull();
-        assertThat(annotation.notifyObserver())
-                .as("Remove notifyObserver = Reception.IF_EXISTS from @ObservesAsync so Weld creates the observer on demand")
-                .isEqualTo(Reception.ALWAYS);
-
-        String payload = textEvent.fireAsync("Hello CDI").toCompletableFuture().get(5, TimeUnit.SECONDS);
-        assertThat(payload).isEqualTo("Hello CDI");
+        assertThat(eventObserver.getReceivedMessages())
+                .as("EventObserver sollte 'Hello CDI' empfangen haben (entferne notifyObserver = Reception.IF_EXISTS in EventObserver)")
+                .containsExactly("Hello CDI");
     }
 }
