@@ -13,6 +13,7 @@
         <compiler-plugin.version>3.16.0</compiler-plugin.version>
         <war-plugin.version>3.5.1</war-plugin.version>
         <wildfly-plugin.version>6.2.0.Final</wildfly-plugin.version>
+        <surefire-plugin.version>3.5.2</surefire-plugin.version>
 
         <!-- Dependency Versions -->
         <jakartaee-api.version>10.0.0</jakartaee-api.version>
@@ -22,6 +23,13 @@
         <version.omnifaces>4.7.18</version.omnifaces>
         <version.webjar.font-awesome>5.15.2</version.webjar.font-awesome>
         <version.webjar.mdb-ui-kit>3.9.0</version.webjar.mdb-ui-kit>
+        <version.junit>5.11.4</version.junit>
+        <version.weld-junit5>4.0.6.Final</version.weld-junit5>
+        <version.assertj>3.27.3</version.assertj>
+        <version.slf4j>2.0.17</version.slf4j>
+
+        <!-- Run exercise unit tests explicitly via IDE or -DexcludedGroups= -->
+        <excludedGroups>exercise</excludedGroups>
 
         <!-- Plugin Properties -->
         <maven.compiler.parameters>true</maven.compiler.parameters>
@@ -111,6 +119,35 @@
             <version>${version.webjar.mdb-ui-kit}</version>
             <scope>compile</scope>
         </dependency>
+
+        <!-- Test Dependencies (Serverless CDI Training via Weld SE) -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${version.junit}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.jboss.weld</groupId>
+            <artifactId>weld-junit5</artifactId>
+            <version>${version.weld-junit5}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <version>${version.assertj}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+            <version>${version.slf4j}</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -125,6 +162,15 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>${compiler-plugin.version}</version>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${surefire-plugin.version}</version>
+                <configuration>
+                    <excludedGroups>${excludedGroups}</excludedGroups>
+                </configuration>
             </plugin>
 
             <plugin>
