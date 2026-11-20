@@ -61,11 +61,28 @@ To get the application running you need the following software installed:
 
 ## Accessing the application
 
+### Option A: With WildFly (Web UI / JSF)
+
 The application can be accessed via `http://localhost:8080/cditraining/api/welcome`.
 
 Follow the instructions to work through the exercises.
 
 > **IMPORTANT:** When running in an IDE the actual port will depend on your configuration.
+
+### Option B: Without Application Server (Unit Tests via Weld SE)
+
+If you cannot run a WildFly server locally (e.g. due to policy restrictions), you can work through the entire training using JUnit 5 + Weld SE unit tests under `src/test/java`:
+
+- Run the passing Advanced pattern demonstrations:
+  ```bash
+  mvn test
+  ```
+- Run all exercise unit tests (or run individual test classes directly in your IDE):
+  ```bash
+  mvn test -DexcludedGroups=
+  ```
+
+See [Trainingsplan.md](Trainingsplan.md) for the mapping between modules and unit test classes.
 
 ## Running in an IDE
 

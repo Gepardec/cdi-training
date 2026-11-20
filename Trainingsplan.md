@@ -10,7 +10,12 @@ Dieser Trainingsplan fasst den Ablauf, die Lernziele und die Übungen zusammen, 
 
 ## Einstieg & Ressourcen
 
-- **Start-URL:** `http://localhost:8080/cditraining/api/welcome`
+- **Variante A – Web-UI (WildFly):** `http://localhost:8080/cditraining/api/welcome`
+- **Variante B – Ohne Server (JUnit 5 + Weld SE):** Ideal für Umgebungen ohne lokalen WildFly:
+  - Einzelne Testklassen direkt in der IDE ausführen **oder** per CLI:
+    - `mvn test -DexcludedGroups= -Dtest=InjectTest` (einzelne Übung)
+    - `mvn test -DexcludedGroups=` (alle Übungs- & Advanced-Tests)
+    - `mvn test` (nur die laufenden Advanced-Demonstrationen; Basic-Übungen mit `@Tag("exercise")` werden für normale Builds übersprungen)
 - **Setup & Build:** siehe [README.md](README.md)
 - **Musterlösungen:** siehe [Solutions.md](Solutions.md)
 - **Folien:** [CDI Introduction](cdi-introduction-v1.3.pdf), [CDI Specs](cdi-specifications-v1.0.pdf)
