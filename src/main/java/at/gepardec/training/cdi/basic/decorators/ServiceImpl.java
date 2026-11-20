@@ -13,11 +13,13 @@ public class ServiceImpl implements ServiceApi {
 
     @Override
     public void decorated() {
+        ServiceDecorator.CALL_LOG.add("impl-decorated");
         log.info("decorated. id=" + this.hashCode());
     }
 
     @Override
     public void nonDecorated() {
+        ServiceDecorator.CALL_LOG.add("impl-nonDecorated");
         log.info("nonDecorated. id=" + this.hashCode());
     }
 }
