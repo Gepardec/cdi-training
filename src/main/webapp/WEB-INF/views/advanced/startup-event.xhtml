@@ -22,8 +22,8 @@
             <div class="row">
                 <div class="col">
                     <p>
-                        There are cases where we want to perform some actions after our main module has been started/initialized.
-                        For this reason it is a common pattern to implement a <code>ServletContextListener</code> which then fires synchronous or asynchronous events (depending on your needs) to internal observers.
+                        There are cases where we want to perform some actions right after the CDI container has started/initialized.
+                        Since CDI 4.0 (Jakarta EE 10), you can directly observe the built-in <code>jakarta.enterprise.event.Startup</code> event via <code>@Observes Startup</code> – without any servlet listener boilerplate.
                     </p>
                     <div class="row">
                         <div class="col text-center my-3">
@@ -49,16 +49,13 @@
                     <p class="font-weight-bold">Search the startup logs for the following logs:</p>
 
                     <pre>
-2021-02-08 07:58:32 INFO  StartupWebListener - Notifying Observers about startup
-2021-02-08 07:58:32 INFO  StartupObserver - Startup observed by StartupObserver
-2021-02-08 07:58:32 INFO  StartupWebListener - Notified Observers: StartupObserver
-                        </pre>
+2026-11-27 10:00:00 INFO  StartupObserver - Startup observed by StartupObserver
+                    </pre>
 
                     <hr class="my-3" />
 
                     <p>
-                        The <code>ServletContextListener</code> implementation is used to fire an custom event type
-                        when the servlet container is initialized, which means the container is up and running.
+                        The <code>StartupObserver</code> observes the native CDI 4.0 <code>Startup</code> event, which is automatically fired by the CDI container once initialization is complete.
                     </p>
 
                     <hr class="my-3" />

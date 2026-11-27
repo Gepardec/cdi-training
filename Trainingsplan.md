@@ -117,7 +117,7 @@ Der Advanced-Teil zeigt reale Projektsituationen jeweils im Format **Situation �
 ### 6. Startup Event
 - **Paket:** `at.gepardec.training.cdi.advanced.startupevent`
 - **Pfad:** `/api/advanced/startup-event`
-- **Thema:** Initialisierungsaktionen beim Anwendungsstart entkoppelt über ein CDI-Event anstoßen (im Beispiel über `StartupWebListener` als `ServletContextListener` gelöst).
+- **Thema:** Initialisierungsaktionen beim Anwendungsstart entkoppelt über das native CDI-4.0-Event `jakarta.enterprise.event.Startup` (`@Observes Startup` in `StartupObserver`) anstoßen.
 
 ### 7. `Instance<T>`
 - **Paket:** `at.gepardec.training.cdi.advanced.instance`

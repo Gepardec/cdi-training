@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CDI 4.0 Advanced – Gepardec Training</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <link rel="stylesheet" href="./gepardec.css">
+  <style>
+    /* Overflow-Schutz für 1920x1080 (840px nutzbare Höhe) */
+    .reveal .slides section.slide-light h1,
+    .reveal .slides section.slide-dark h1 {
+      font-size: 80px;
+      margin-bottom: 24px;
+      line-height: 1.1;
+    }
+    .reveal .slides section.slide-light h2,
+    .reveal .slides section.slide-dark h2 {
+      font-size: 38px;
+      margin-bottom: 10px;
+    }
+    .reveal .slides section.section-divider h1,
+    .reveal .slides section.section-divider-ascii h1 {
+      font-size: 112px;
+      line-height: 1.1;
+    }
+    .reveal ul.gepardec-list li {
+      font-size: 34px;
+      margin-bottom: 0.4em;
+    }
+    .reveal pre.gepardec-code {
+      padding: 16px 22px;
+      font-size: 22px;
+      line-height: 1.35;
+      margin-top: 12px;
+    }
+    .reveal table.agenda-table td {
+      padding: 14px 22px;
+      font-size: 40px;
+    }
+    .reveal p.gp-lead {
+      font-size: 30px;
+      margin-top: 14px;
+    }
+    .pattern-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 18px;
+      margin-top: 10px;
+    }
+    .pattern-box {
+      border-top: 6px solid #FFC800;
+      padding: 14px 18px;
+      background: rgba(255, 200, 0, 0.06);
+    }
+    .reveal .slides section .pattern-box p {
+      font-size: 25px;
+      margin: 6px 0 0 0;
+      line-height: 1.3;
+    }
+    .repo-bar {
+      border-left: 8px solid #FFC800;
+      padding: 10px 18px;
+      background: rgba(255, 200, 0, 0.08);
+      font-size: 24px;
+      font-style: normal;
+      margin-bottom: 14px;
+    }
+    .slide-dark code:not(.gp-hl) {
+      color: #FFC800;
+      background: rgba(255, 200, 0, 0.12);
+      padding: 2px 7px;
+    }
+    .slide-light code:not(.gp-hl) {
+      color: #2b2b2b;
+      background: rgba(0, 0, 0, 0.07);
+      padding: 2px 7px;
+    }
+  </style>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- 1. Titelfolie -->
+      <section class="title-slide">
+        <h1>CDI 4.0 ADVANCED</h1>
+        <p class="subtitle">9 PATTERNS FÜR JAKARTA EE &amp; QUARKUS</p>
+        <p class="meta">Gepardec IT Services GmbH<br>Training – Teil 2: Architektur &amp; Praxis-Lösungen</p>
+      </section>
+
+      <!-- 2. Agenda -->
+      <section class="slide-light">
+        <h1>AGENDA // TEIL 2: ADVANCED</h1>
+        <table class="agenda-table">
+          <tr><td class="num">// 1</td><td>Motivation &amp; Arbeitsweg (Web-UI oder Debugger)</td></tr>
+          <tr><td class="num">// 2</td><td>Block A: Concurrency, Startup Event &amp; Custom Scope</td></tr>
+          <tr><td class="num">// 3</td><td>Block B: Alternatives, Specializes &amp; Dynamic Default</td></tr>
+          <tr><td class="num">// 4</td><td>Block C: Instance&lt;T&gt;, Lookup Factory &amp; Registrar</td></tr>
+          <tr><td class="num">// 5</td><td>Entscheidungsmatrix &amp; Q&amp;A</td></tr>
+        </table>
+      </section>
+
+      <!-- 3. Motivation -->
+      <section class="slide-dark">
+        <h1>WARUM REICHEN BASICS NICHT?</h1>
+        <ul class="gepardec-list">
+          <li><strong>Threads:</strong> Worker-Threads kennen keinen <code>@RequestScoped</code></li>
+          <li><strong>Laufzeit-Wechsel:</strong> Implementierungen sollen dynamisch wechseln, nicht nur beim Build</li>
+          <li><strong>Memory Leaks:</strong> Programmatisch erzeugte <code>@Dependent</code>-Beans leben sonst ewig</li>
+        </ul>
+        <p class="gp-lead">Alle 9 Patterns sind <strong>laufende Referenzen</strong> (Tests bereits grün) – ideal zum Durchsteppen im Debugger oder via Web-UI.</p>
+      </section>
+
+      <!-- ==================== BLOCK A ==================== -->
+      <section class="section-divider">
+        <h1>Block A: Kontext &amp; Lifecycle</h1>
+      </section>
+
+      <!-- 1. Concurrency: Konzept -->
+      <section class="slide-light">
+        <h1>1. CONCURRENCY // PROBLEM &amp; KONZEPT</h1>
+        <div class="pattern-grid">
+          <div class="pattern-box">
+            <h2>// Situation</h2>
+            <p>Parallele Verarbeitung in Worker-Threads innerhalb eines HTTP-Requests.</p>
+          </div>
+          <div class="pattern-box">
+            <h2>// Problem</h2>
+            <p>Worker-Threads haben keinen Request-Scope: <code>ContextNotActiveException</code>.</p>
+          </div>
+          <div class="pattern-box">
+            <h2>// Lösung</h2>
+            <p>State im Request-Scope als POJO kapseln und per <code>@Produces @Dependent</code> übergeben.</p>
+          </div>
+        </div>
+        <p class="gp-lead"><strong>Modern (MicroProfile / Quarkus):</strong> <code>ManagedExecutor</code> mit <code>ThreadContext.CDI</code> propagiert Kontexte – State-Extraktion bleibt aber thread-sicherer.</p>
+      </section>
+
+      <!-- 1. Concurrency: Lösung im Training -->
+      <section class="slide-dark">
+        <h1>1. CONCURRENCY // LÖSUNG IM CODE</h1>
+        <div class="repo-bar">
+          <strong>Paket:</strong> <code>...advanced.concurrency</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>ConcurrencyTest</code> &nbsp;|&nbsp; <strong>UI:</strong> <code>/api/advanced/concurrency</code>
+        </div>
+        <div class="cols-2">
+          <div>
+            <pre class="gepardec-code">@RequestScoped
+public class ContextProducer {
+  @Inject HttpServletRequest req;
+  private Context context;
+
+  @PostConstruct void init() {
+    context = new Context(req.getRequestURI());
+  }
+  @Produces @Dependent
+  Context produce() { return context; }
+}</pre>
+          </div>
+          <div>
+            <svg viewBox="0 0 720 340" width="100%" style="max-height: 360px; font-family: Barlow, sans-serif;">
+              <defs>
+                <marker id="arr-g1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#FFC800"/></marker>
+              </defs>
+              <rect x="20" y="20" width="310" height="290" fill="#1e1e1e" stroke="#FFC800" stroke-width="3"/>
+              <text x="175" y="55" fill="#FFC800" font-size="22" font-weight="700" text-anchor="middle">Request-Thread</text>
+              <rect x="45" y="80" width="260" height="75" fill="#2b2b2b" stroke="#fff" stroke-width="2"/>
+              <text x="175" y="124" fill="#fff" font-size="22" font-weight="700" text-anchor="middle">ContextProducer</text>
+              <rect x="45" y="195" width="260" height="75" fill="#FFC800"/>
+              <text x="175" y="238" fill="#000" font-size="22" font-weight="700" text-anchor="middle">Context (POJO, @Vetoed)</text>
+              <line x1="175" y1="155" x2="175" y2="188" stroke="#FFC800" stroke-width="3" marker-end="url(#arr-g1)"/>
+              <rect x="400" y="90" width="295" height="180" fill="#1e1e1e" stroke="#888" stroke-width="2"/>
+              <text x="547" y="128" fill="#fff" font-size="22" font-weight="700" text-anchor="middle">Worker-Thread(s)</text>
+              <rect x="425" y="155" width="245" height="80" fill="#2b2b2b" stroke="#FFC800" stroke-width="2"/>
+              <text x="547" y="202" fill="#fff" font-size="22" text-anchor="middle">Service (nutzt Context)</text>
+              <line x1="305" y1="232" x2="418" y2="195" stroke="#FFC800" stroke-width="4" marker-end="url(#arr-g1)"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Startup Event: Konzept -->
+      <section class="slide-light">
+        <h1>2. STARTUP EVENT // KONZEPT</h1>
+        <div class="pattern-grid">
+          <div class="pattern-box">
+            <h2>// Situation</h2>
+            <p>Initialisierung (Caches, Checks) direkt beim Anwendungsstart anstoßen.</p>
+          </div>
+          <div class="pattern-box">
+            <h2>// Problem</h2>
+            <p>Lazy Instantiation erzeugt <code>@ApplicationScoped</code>-Beans erst beim ersten Aufruf.</p>
+          </div>
+          <div class="pattern-box">
+            <h2>// Lösung</h2>
+            <p>Container-Start-Event abfangen und ein eigenes CDI-Event feuern.</p>
+          </div>
+        </div>
+        <p class="gp-lead"><strong>CDI 4.0 nativ:</strong> <code>void onStart(@Observes Startup event)</code> (in Quarkus: <code>@Startup</code>).</p>
+      </section>
+
+      <!-- 2. Startup Event: Lösung im Training -->
+      <section class="slide-dark">
+        <h1>2. STARTUP EVENT // LÖSUNG IM CODE</h1>
+        <div class="repo-bar">
+          <strong>Paket:</strong> <code>...advanced.startupevent</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>StartupEventTest</code> &nbsp;|&nbsp; <strong>UI:</strong> <code>/api/advanced/startup-event</code>
+        </div>
+        <pre class="gepardec-code">@ApplicationScoped
+public class StartupObserver {
+  private boolean started;
+
+  void observeStartup(@Observes Startup event) {
+    started = true;
+    log.info("Startup observed by " + getClass().getSimpleName());
+  }
+}</pre>
+        <ul class="gepardec-list" style="margin-top: 16px;">
+          <li>Kein <code>ServletContextListener</code> mehr nötig – der CDI-4.0-Container feuert <code>Startup</code> automatisch</li>
+          <li>Funktioniert identisch in WildFly (Jakarta EE 10) und Weld SE (<code>StartupEventTest</code>)</li>
+        </ul>
+      </section>
+
+      <!-- 3. Custom Scope: Konzept -->
+      <section class="slide-light">
+        <h1>3. CUSTOM SCOPE // KONZEPT &amp; CDI LITE</h1>
+        <div class="pattern-grid">
+          <div class="pattern-box">
+            <h2>// Situation</h2>
+            <p>Zustand soll exakt für eine definierte Ausführung leben (<code>@ExecutionScoped</code>).</p>
+          </div>
+          <div class="pattern-box">
+            <h2>// Problem</h2>
+            <p>Standard-Scopes (Request, Session, Application) passen fachlich nicht.</p>
+          </div>
+          <div class="pattern-box">
+            <h2>// Lösung</h2>
+            <p>Eigener <code>Context</code> + Interceptor + Portable <code>Extension</code>.</p>
+          </div>
+        </div>
+        <p class="gp-lead"><strong>Quarkus / CDI Lite:</strong> Nutzt <code>BuildCompatibleExtension</code> statt klassischer Portable <code>Extension</code>. Nur nutzen, wenn Standard-Scopes nicht reichen.</p>
+      </section>
+
+      <!-- 3. Custom Scope: Lösung im Training -->
+      <section class="slide-dark">
+        <h1>3. CUSTOM SCOPE // LÖSUNG IM CODE</h1>
+        <div class="repo-bar">
+          <strong>Paket:</strong> <code>...advanced.customscope</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>CustomscopeTest</code> &nbsp;|&nbsp; <strong>UI:</strong> <code>/api/advanced/customscope</code>
+        </div>
+        <div class="cols-2">
+          <div>
+            <ul class="gepardec-list">
+              <li><code>@ExecutionScoped</code>: Scope-Annotation</li>
+              <li><code>ExecutionContextImpl</code>: Bean-Store</li>
+              <li><code>WithExecutionScopeInterceptor</code>: Start/Stop</li>
+              <li><code>ExecutionContextExtension</code>: Registrierung</li>
+            </ul>
+          </div>
+          <div>
+            <svg viewBox="0 0 720 320" width="100%" style="max-height: 340px; font-family: Barlow, sans-serif;">
+              <defs>
+                <marker id="arr-g2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#FFC800"/></marker>
+              </defs>
+              <rect x="20" y="30" width="220" height="75" fill="#2b2b2b" stroke="#FFC800" stroke-width="3"/>
+              <text x="130" y="75" fill="#fff" font-size="21" font-weight="700" text-anchor="middle">@WithExecutionScope</text>
+              <rect x="300" y="30" width="390" height="75" fill="#2b2b2b" stroke="#fff" stroke-width="2"/>
+              <text x="495" y="75" fill="#fff" font-size="21" font-weight="700" text-anchor="middle">WithExecutionScopeInterceptor</text>
+              <line x1="240" y1="67" x2="292" y2="67" stroke="#FFC800" stroke-width="3" marker-end="url(#arr-g2)"/>
+              <rect x="300" y="190" width="390" height="85" fill="#FFC800"/>
+              <text x="495" y="240" fill="#000" font-size="22" font-weight="700" text-anchor="middle">ExecutionContextImpl (ThreadLocal)</text>
+              <line x1="495" y1="105" x2="495" y2="182" stroke="#FFC800" stroke-width="4" marker-end="url(#arr-g2)"/>
+              <text x="510" y="152" fill="#fff" font-size="19">start() / destroy()</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== BLOCK B ==================== -->
+      <section class="section-divider-ascii">
+        <h1>Block B: Auswahl &amp; Switch</h1>
+      </section>
+
+      <!-- 4. Alternatives vs. 5. Specializes: Konzept -->
+      <section class="slide-light">
+        <h1>4. ALTERNATIVES VS. 5. SPECIALIZES</h1>
+        <table class="gp-table" style="font-size: 24px;">
+          <thead>
+            <tr>
+              <th>Kriterium</th>
+              <th><code>@Alternative</code></th>
+              <th><code>@Specializes</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Mechanismus</strong></td>
+              <td>Aktivierung via <code>beans.xml</code> / <code>@Priority</code></td>
+              <td>Vererbung + Überschreiben der Original-Bean</td>
+            </tr>
+            <tr>
+              <td><strong>Original-Bean</strong></td>
+              <td>Bleibt über eigenen Typ/Qualifier injizierbar</td>
+              <td>Komplett ersetzt, nicht mehr direkt erreichbar</td>
+            </tr>
+            <tr>
+              <td><strong>Einsatzfall</strong></td>
+              <td>Umgebungs-Switch (<code>Dev</code> vs. <code>Prod</code>)</td>
+              <td>Framework-/Library-Bean vollständig ersetzen</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 4. Alternatives: Lösung im Training -->
+      <section class="slide-dark">
+        <h1>4. ALTERNATIVES // LÖSUNG IM CODE</h1>
+        <div class="repo-bar">
+          <strong>Paket:</strong> <code>...advanced.alternatives</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>AlternativesTest</code> &nbsp;|&nbsp; <strong>UI:</strong> <code>/api/advanced/alternatives</code>
+        </div>
+        <pre class="gepardec-code">public interface Service { String doSomething(); }
+@ApplicationScoped public class ServiceProd implements Service { ... }
+
+@Alternative @Priority(1) @ApplicationScoped
+public class ServiceDev implements Service { ... } // Gewinnt bei @Inject Service</pre>
+        <ul class="gepardec-list" style="margin-top: 16px;">
+          <li><code>AlternativesController</code> injiziert <code>Service</code> – <code>ServiceDev</code> überschreibt <code>ServiceProd</code> via <code>@Priority</code></li>
+        </ul>
+      </section>
+
+      <!-- 5. Specializes: Lösung im Training -->
+      <section class="slide-light">
+        <h1>5. SPECIALIZES // LÖSUNG IM CODE</h1>
+        <div class="repo-bar">
+          <strong>Paket:</strong> <code>...advanced.specializes</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>SpecializesTest</code> &nbsp;|&nbsp; <strong>UI:</strong> <code>/api/advanced/specializes</code>
+        </div>
+        <pre class="gepardec-code">@ApplicationScoped
+public class ServiceOriginal implements Service { ... }
+
+@Specializes @ApplicationScoped
+public class ServiceSpecialized extends ServiceOriginal { ... }</pre>
+        <ul class="gepardec-list" style="margin-top: 16px;">
+          <li><code>ServiceSpecialized</code> erbt Qualifier &amp; Name von <code>ServiceOriginal</code> und deaktiviert diese komplett</li>
+          <li><code>SpecializesController</code> injiziert <code>Service</code> und erhält immer <code>ServiceSpecialized</code></li>
+        </ul>
+      </section>
+
+      <!-- 6. Dynamic Default: Konzept -->
+      <section class="slide-dark">
+        <h1>6. DYNAMIC DEFAULT // KONZEPT</h1>
+        <div class="pattern-grid">
+          <div class="pattern-box">
+            <h2>// Situation</h2>
+            <p>Die <code>@Default</code>-Implementierung soll zur Laufzeit wechseln.</p>
+          </div>
+          <div class="pattern-box">
+            <h2>// Problem</h2>
+            <p><code>@Alternative</code> und <code>@Specializes</code> sind statisch (Deploy-/Build-Zeit).</p>
+          </div>
+          <div class="pattern-box">
+            <h2>// Lösung</h2>
+            <p>Eigene Qualifier je Implementierung + <code>@Produces @Default</code>-Switch.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Dynamic Default: Lösung im Training -->
+      <section class="slide-light">
+        <h1>6. DYNAMIC DEFAULT // LÖSUNG IM CODE</h1>
+        <div class="repo-bar">
+          <strong>Paket:</strong> <code>...advanced.dynamicdefault</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>DynamicDefaultTest</code> &nbsp;|&nbsp; <strong>UI:</strong> <code>/api/advanced/dynamic-default</code>
+        </div>
+        <div class="cols-2">
+          <div>
+            <pre class="gepardec-code">@ApplicationScoped
+public class ServiceProducer {
+  @Inject @ServiceOneQualifier Service one;
+  @Inject @ServiceTwoQualifier Service two;
+
+  @Produces @RequestScoped @Default
+  Service createService() {
+    return "ServiceOne".equals(type) ? one : two;
+  }
+}</pre>
+          </div>
+          <div>
+            <svg viewBox="0 0 720 320" width="100%" style="max-height: 340px; font-family: Barlow, sans-serif;">
+              <defs>
+                <marker id="arr-b" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2b2b2b"/></marker>
+              </defs>
+              <rect x="20" y="110" width="230" height="90" fill="#2b2b2b"/>
+              <text x="135" y="150" fill="#FFC800" font-size="22" font-weight="700" text-anchor="middle">Controller</text>
+              <text x="135" y="180" fill="#fff" font-size="19" text-anchor="middle">@Inject @Default Service</text>
+              <rect x="310" y="110" width="170" height="90" fill="#FFC800"/>
+              <text x="395" y="150" fill="#000" font-size="21" font-weight="700" text-anchor="middle">ServiceProducer</text>
+              <text x="395" y="178" fill="#000" font-size="18" text-anchor="middle">switch(type)</text>
+              <rect x="530" y="40" width="170" height="75" fill="#f2f2f2" stroke="#2b2b2b" stroke-width="2"/>
+              <text x="615" y="84" fill="#2b2b2b" font-size="20" font-weight="700" text-anchor="middle">ServiceOne</text>
+              <rect x="530" y="195" width="170" height="75" fill="#f2f2f2" stroke="#2b2b2b" stroke-width="2"/>
+              <text x="615" y="239" fill="#2b2b2b" font-size="20" font-weight="700" text-anchor="middle">ServiceTwo</text>
+              <line x1="250" y1="155" x2="302" y2="155" stroke="#2b2b2b" stroke-width="3" marker-end="url(#arr-b)"/>
+              <line x1="480" y1="135" x2="524" y2="85" stroke="#2b2b2b" stroke-width="3" marker-end="url(#arr-b)"/>
+              <line x1="480" y1="175" x2="524" y2="225" stroke="#2b2b2b" stroke-width="3" marker-end="url(#arr-b)"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== BLOCK C ==================== -->
+      <section class="section-divider">
+        <h1>Block C: Lookup &amp; Registrar</h1>
+      </section>
+
+      <!-- 7. Instance<T>: Konzept & Lösung -->
+      <section class="slide-dark">
+        <h1>7. INSTANCE&lt;T&gt; // KONZEPT &amp; LÖSUNG</h1>
+        <div class="repo-bar">
+          <strong>Paket:</strong> <code>...advanced.instance</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>InstanceTest</code> &nbsp;|&nbsp; <strong>UI:</strong> <code>/api/advanced/instance</code>
+        </div>
+        <pre class="gepardec-code">@Inject @Any private Instance&lt;BeanParent&gt; instances;
+
+// Dynamischer Lookup über Subtyp oder AnnotationLiteral:
+Instance&lt;BeanChild&gt; child = instances.select(BeanChild.class);
+Instance&lt;BeanParent&gt; second = instances.select(new SecondLiteral());</pre>
+        <ul class="gepardec-list" style="margin-top: 16px;">
+          <li><strong>Wozu?</strong> Programmatische Auswahl aus Klassenhierarchien (<code>BeanParent</code> / <code>BeanChild</code> / <code>SecondBeanChild</code>) zur Laufzeit</li>
+        </ul>
+      </section>
+
+      <!-- 8. Lookup Factory: Konzept -->
+      <section class="slide-light">
+        <h1>8. LOOKUP FACTORY // KONZEPT</h1>
+        <div class="pattern-grid">
+          <div class="pattern-box">
+            <h2>// Situation</h2>
+            <p>Implementierung per String-Parameter (<code>type</code>) zur Laufzeit nachschlagen.</p>
+          </div>
+          <div class="pattern-box">
+            <h2>// Problem</h2>
+            <p>Aufrufer vergessen bei <code>Instance.get()</code> oft <code>destroy()</code> → <strong>Memory-Leak</strong> bei <code>@Dependent</code>!</p>
+          </div>
+          <div class="pattern-box">
+            <h2>// Lösung</h2>
+            <p>Zentrale Factory im Ziel-Scope verwaltet und zerstört <code>@Dependent</code>-Instanzen automatisch.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Lookup Factory: Lösung im Training -->
+      <section class="slide-dark">
+        <h1>8. LOOKUP FACTORY // LÖSUNG IM CODE</h1>
+        <div class="repo-bar">
+          <strong>Paket:</strong> <code>...advanced.lookupfactory</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>LookupFactoryTest</code> &nbsp;|&nbsp; <strong>UI:</strong> <code>/api/advanced/lookup-factory/A</code>
+        </div>
+        <div class="cols-2">
+          <div>
+            <pre class="gepardec-code">@Dependent
+public class ServiceFactory {
+  @Inject @Any Instance&lt;Service&gt; instances;
+  List&lt;Service&gt; dependents = new LinkedList&lt;&gt;();
+
+  public Service forType(String type) {
+    Service s = instances.select(new TypedServiceLiteral(type)).get();
+    if (isDependentScoped(...)) dependents.add(s);
+    return s;
+  }
+  @PreDestroy void destroy() {
+    dependents.forEach(instances::destroy);
+  }
+}</pre>
+          </div>
+          <div>
+            <svg viewBox="0 0 720 340" width="100%" style="max-height: 360px; font-family: Barlow, sans-serif;">
+              <defs>
+                <marker id="arr-g3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#FFC800"/></marker>
+              </defs>
+              <rect x="20" y="30" width="300" height="80" fill="#2b2b2b" stroke="#FFC800" stroke-width="3"/>
+              <text x="170" y="76" fill="#fff" font-size="22" font-weight="700" text-anchor="middle">LookupFactoryController</text>
+              <rect x="20" y="160" width="300" height="80" fill="#FFC800"/>
+              <text x="170" y="206" fill="#000" font-size="22" font-weight="700" text-anchor="middle">ServiceFactory (@Dependent)</text>
+              <rect x="420" y="45" width="270" height="75" fill="#2b2b2b" stroke="#fff" stroke-width="2"/>
+              <text x="555" y="89" fill="#fff" font-size="22" text-anchor="middle">ServiceA / ServiceB</text>
+              <rect x="420" y="185" width="270" height="75" fill="#1e1e1e" stroke="#FFC800" stroke-width="2"/>
+              <text x="555" y="229" fill="#FFC800" font-size="21" text-anchor="middle">@PreDestroy: destroy()</text>
+              <line x1="170" y1="110" x2="170" y2="152" stroke="#FFC800" stroke-width="3" marker-end="url(#arr-g3)"/>
+              <line x1="320" y1="185" x2="414" y2="95" stroke="#FFC800" stroke-width="3" marker-end="url(#arr-g3)"/>
+              <line x1="320" y1="215" x2="414" y2="220" stroke="#FFC800" stroke-width="3" marker-end="url(#arr-g3)"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. Registrar: Konzept -->
+      <section class="slide-light">
+        <h1>9. REGISTRAR // KONZEPT</h1>
+        <div class="pattern-grid">
+          <div class="pattern-box">
+            <h2>// Situation</h2>
+            <p>Asynchrone Events werden parallel im Hintergrund verarbeitet.</p>
+          </div>
+          <div class="pattern-box">
+            <h2>// Problem</h2>
+            <p>Andere Anwendungsteile (z. B. UI/Monitoring) müssen Ergebnisse später abrufen.</p>
+          </div>
+          <div class="pattern-box">
+            <h2>// Lösung</h2>
+            <p>Zentrale thread-sichere Registrar-Bean im <code>@ApplicationScoped</code> sammelt Ergebnisse ein.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. Registrar: Lösung im Training -->
+      <section class="slide-dark">
+        <h1>9. REGISTRAR // LÖSUNG IM CODE</h1>
+        <div class="repo-bar">
+          <strong>Paket:</strong> <code>...advanced.registrar</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>RegistrarTest</code> &nbsp;|&nbsp; <strong>UI:</strong> <code>/api/advanced/registrar</code>
+        </div>
+        <div class="cols-2">
+          <div>
+            <pre class="gepardec-code">@ApplicationScoped
+public class EventResultRegistrar {
+  private final Set&lt;String&gt; successEvents =
+      Collections.synchronizedSet(new HashSet&lt;&gt;());
+
+  void registerSuccessEvent(String id) {
+    successEvents.add(id);
+  }
+  synchronized Set&lt;String&gt; successEvents() {
+    return new HashSet&lt;&gt;(successEvents);
+  }
+}</pre>
+          </div>
+          <div>
+            <svg viewBox="0 0 720 320" width="100%" style="max-height: 340px; font-family: Barlow, sans-serif;">
+              <defs>
+                <marker id="arr-g4" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#FFC800"/></marker>
+              </defs>
+              <rect x="20" y="30" width="230" height="75" fill="#2b2b2b" stroke="#fff" stroke-width="2"/>
+              <text x="135" y="74" fill="#fff" font-size="21" font-weight="700" text-anchor="middle">EventObserver (Async)</text>
+              <rect x="20" y="200" width="230" height="75" fill="#2b2b2b" stroke="#fff" stroke-width="2"/>
+              <text x="135" y="244" fill="#fff" font-size="21" font-weight="700" text-anchor="middle">RegistrarController</text>
+              <rect x="360" y="105" width="330" height="100" fill="#FFC800"/>
+              <text x="525" y="148" fill="#000" font-size="22" font-weight="700" text-anchor="middle">EventResultRegistrar</text>
+              <text x="525" y="180" fill="#000" font-size="19" text-anchor="middle">@ApplicationScoped (synchronized)</text>
+              <line x1="250" y1="75" x2="352" y2="135" stroke="#FFC800" stroke-width="3" marker-end="url(#arr-g4)"/>
+              <line x1="250" y1="230" x2="352" y2="175" stroke="#FFC800" stroke-width="3" marker-end="url(#arr-g4)"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Assoziation: Entscheidungsmatrix (Nichts mehr Neues!) -->
+      <section class="slide-light">
+        <h1>ENTSCHEIDUNGSMATRIX</h1>
+        <table class="gp-table" style="font-size: 24px;">
+          <thead>
+            <tr>
+              <th>Anforderung</th>
+              <th>Empfohlenes Pattern</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Umgebungs-Switch (Build/Deploy)</td><td><code>@Alternative</code></td></tr>
+            <tr><td>Framework-Bean komplett ersetzen</td><td><code>@Specializes</code></td></tr>
+            <tr><td>Implementierung zur Laufzeit wechseln</td><td><strong>Dynamic Default</strong> oder <code>Instance&lt;T&gt;</code></td></tr>
+            <tr><td><code>@Dependent</code> programmatisch erzeugen</td><td><strong>Lookup Factory</strong> (mit <code>@PreDestroy</code>)</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Abschluss -->
+      <section class="closing-slide">
+        <h1>VIEL ERFOLG MIT CDI 4.0</h1>
+        <div class="right-logo">
+          <img src="./assets/Logos/gepardec-claim-positiv.svg" alt="Gepardec Logo">
+        </div>
+      </section>
+
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+  <script>
+    Reveal.initialize({
+      width: 1920,
+      height: 1080,
+      margin: 0,
+      center: false,
+      hash: true,
+      slideNumber: false
+    });
+  </script>
+</body>
+</html>
