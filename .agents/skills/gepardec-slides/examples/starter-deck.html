@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gepardec Präsentation</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <link rel="stylesheet" href="../resources/gepardec.css">
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- 1. Titelfolie -->
+      <section class="title-slide">
+        <h1>TITEL</h1>
+        <p class="subtitle">UNTERTITEL</p>
+        <p class="meta">Name<br>Datum</p>
+      </section>
+
+      <!-- 2. Agenda (Light) -->
+      <section class="slide-light">
+        <h1>AGENDA</h1>
+        <table class="agenda-table">
+          <tr><td class="num">// 1</td><td>Einführung &amp; Motivation</td></tr>
+          <tr><td class="num">// 2</td><td>Architektur &amp; Konzepte</td></tr>
+          <tr><td class="num">// 3</td><td>Live-Demo &amp; Code</td></tr>
+          <tr><td class="num">// 4</td><td>Herausforderungen &amp; Roadmap</td></tr>
+          <tr><td class="num">// 5</td><td>Zusammenfassung &amp; Q&amp;A</td></tr>
+        </table>
+      </section>
+
+      <!-- 3. Zwischenfolie (Gepard) -->
+      <section class="section-divider">
+        <h1>Zwischenfolie</h1>
+      </section>
+
+      <!-- 4. Aufzählung (Light) -->
+      <section class="slide-light">
+        <h1>AUFZÄHLUNGEN</h1>
+        <ul class="gepardec-list">
+          <li>Learning Friday</li>
+          <li>Weiterbildungsbudget</li>
+          <li>Flexibles Arbeitszeitmodell (38,5h) – Homeoffice</li>
+          <li>Flache Hierarchien &amp; Autonomie
+            <ul>
+              <li>Unterpunkt Ebene 2</li>
+            </ul>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 5. Aufzählung (Dark) -->
+      <section class="slide-dark">
+        <h1>WARUM GEPARDEC?</h1>
+        <ul class="gepardec-list">
+          <li>Cloud-native &amp; Open-Source-Kompetenz</li>
+          <li>Pragmatische Architektur-Entscheidungen</li>
+          <li>Nachhaltige Software-Modernisierung</li>
+          <li>Partnerschaftliche Zusammenarbeit auf Augenhöhe</li>
+        </ul>
+      </section>
+
+      <!-- 6. Zwei Spalten (Light) -->
+      <section class="slide-light">
+        <h1>ZWEI SPALTEN</h1>
+        <h2>Kontext und Detailansicht im direkten Vergleich</h2>
+        <div class="cols-2">
+          <div>
+            <p>Links steht eine kompakte Einführung in das Thema mit den wichtigsten Rahmenbedingungen und Zielen.</p>
+          </div>
+          <div>
+            <p>Rechts folgen konkrete Maßnahmen, Ergebnisse oder Gegenüberstellungen für eine klare Struktur.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Zitat (Light) -->
+      <section class="slide-light">
+        <h1>ZITAT</h1>
+        <div class="quote-box">
+          <blockquote>„Einfachheit ist das Resultat von Reife, nicht von Vernachlässigung.“</blockquote>
+          <div class="author">AUTOR</div>
+        </div>
+      </section>
+
+      <!-- 8. Zwischenfolie (ASCII) -->
+      <section class="section-divider-ascii">
+        <h1>Zwischenfolie</h1>
+      </section>
+
+      <!-- 9. Code-Folie (Dark) -->
+      <section class="slide-dark">
+        <h1>CODE</h1>
+        <pre class="gepardec-code">@Test
+void testOrmXml() {
+  rewriteRun(
+    spec -&gt; spec.expectedCyclesThatMakeChanges(2),
+    xml("""
+      &lt;?xml version="1.0" encoding="UTF-8"?&gt;
+      &lt;entity-mappings version="2.0"&gt;
+        &lt;description&gt;Here mappings&lt;/description&gt;
+      &lt;/entity-mappings&gt;
+      """)
+  );
+}</pre>
+      </section>
+
+      <!-- 10. Timeline / Journey (Light) -->
+      <section class="slide-light">
+        <h1>JOURNEY / TIMELINE</h1>
+        <div class="timeline">
+          <div class="timeline-item bottom">
+            <div class="dot-center"></div>
+            <div class="stem"></div>
+            <div class="content"><span class="year">2023</span>Kick-off &amp; Discovery</div>
+          </div>
+          <div class="timeline-item top">
+            <div class="dot-center"></div>
+            <div class="stem"></div>
+            <div class="content"><span class="year">2024</span>Pilotbetrieb</div>
+          </div>
+          <div class="timeline-item bottom">
+            <div class="dot-center"></div>
+            <div class="stem"></div>
+            <div class="content"><span class="year">2025</span>Plattform-Rollout</div>
+          </div>
+          <div class="timeline-item top">
+            <div class="dot-center"></div>
+            <div class="stem"></div>
+            <div class="content"><span class="year">2026</span>Skalierung</div>
+          </div>
+          <div class="timeline-item bottom">
+            <div class="dot-center"></div>
+            <div class="stem"></div>
+            <div class="content"><span class="year">2027</span>Kontinuierliche Evolution</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. Design-System Komponenten (Dark) -->
+      <section class="slide-dark">
+        <h1>UNSERE STÄRKEN</h1>
+        <div class="gp-lead">
+          Weck den <span class="gp-hl">Geparden</span> in deiner IT – mit pragmatischer Architektur und messerscharfem Code.
+        </div>
+        <div class="feature-grid">
+          <div class="gp-card">
+            <svg class="gp-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path class="gp-accent" d="M2 17l10 5 10-5"/>
+            </svg>
+            <div>
+              <h3 class="gp-card-title">Cloud Native</h3>
+              <p class="gp-card-text">Skalierbare Plattformen mit OpenShift, Kubernetes und Quarkus.</p>
+            </div>
+          </div>
+          <div class="gp-card">
+            <svg class="gp-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="12" cy="12" r="9"/>
+              <path class="gp-accent" d="M12 7v5l3 3"/>
+            </svg>
+            <div>
+              <h3 class="gp-card-title">Modernisierung</h3>
+              <p class="gp-card-text">Nachhaltige Entkopplung gewachsener Jakarta-EE-Monolithen.</p>
+            </div>
+          </div>
+          <div class="gp-card">
+            <svg class="gp-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path class="gp-accent" d="M9 12l2 2 4-4"/>
+            </svg>
+            <div>
+              <h3 class="gp-card-title">Security</h3>
+              <p class="gp-card-text">Automatisierte Quality Gates und sichere Supply Chains.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12. Kontaktfolie -->
+      <section class="contact-slide">
+        <h1>KONTAKT</h1>
+        <div class="contact-person">
+          Vorname Nachname<br>
+          Rolle / Titel
+        </div>
+        <div class="contact-address">
+          Gepardec IT Services GmbH<br>
+          <span class="prefix">// Wien:</span> Ernst-Melchior-Gasse 24, 1020 Wien<br>
+          <span class="prefix">// Linz:</span> Europaplatz 4, 4020 Linz
+        </div>
+        <div class="contact-details">
+          <span class="label">WEB</span><span>www.gepardec.com</span>
+          <span class="label">MAIL</span><span>vorname.nachname@gepardec.com</span>
+          <span class="label">TEL</span><span>+43 664 0000000</span>
+        </div>
+      </section>
+
+      <!-- 13. Schlussfolie -->
+      <section class="closing-slide">
+        <div class="left-cheetah"></div>
+        <div class="right-logo">
+          <img src="../resources/assets/Logos/gepardec-claim-positiv.svg" alt="gepardec simplify your business">
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+  <script>
+    Reveal.initialize({
+      width: 1920,
+      height: 1080,
+      margin: 0,
+      center: false,
+      hash: true,
+      slideNumber: false
+    });
+  </script>
+</body>
+</html>

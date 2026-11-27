@@ -1,0 +1,116 @@
+/* gepardec — Design Tokens (offizielles Brand-Assets-System, Mai 2024) */
+:root, [data-theme="dark"] {
+  --gelb: #ffc800; /* Markenakzent (Pantone 123 C / 108 U, CMYK 0/22/100/0). Als Textfarbe nur auf schwarz und dunkelgrau (≥9:1), nie auf weiß (1,55:1). */
+  --schwarz: #17181a; /* Basisfarbe (CMYK 0/0/0/100, Pantone Black 6). Text und Icons auf hellen Flächen / auf gelb. */
+  --tiefschwarz: #000000; /* Reines Schwarz, identisch mit dem Hintergrund der Slide-Hintergründe und Gepardenbilder. */
+  --dunkelgrau: #2b2b2b; /* Basisfarbe (CMYK 0/0/0/94, Pantone Black 7 C). Karten auf schwarz, 'ec' im positiven Logo, Text auf hellen Flächen. */
+  --weiss: #ffffff; /* Basisfarbe. Text auf schwarz und dunkelgrau, heller Hintergrund, 'ec' im negativen Logo. */
+  --grau-mittel: #8b8d8c; /* Rahmen von Eingabefeldern, Icons, Trennlinien. */
+  --grau-hell: #e2dfdc; /* Heller Kartenhintergrund, Fläche für Logo 1C in dunkelgrau. */
+  --grau-text-hell: #a3a5a4; /* Gedämpfter Text auf dunklen Flächen (7,2:1 auf schwarz). */
+  --grau-text-dunkel: #595b5a; /* Gedämpfter Text auf hellen Flächen (6,8:1 auf weiß). */
+  --gelb-fleck: #f0b514; /* Fleck des Gepardenmusters auf gelbem Grund. Nur dekorativ, nie Text. */
+  --gelb-tint: #ffc80033; /* Blasses Gelb für das Gepardenmuster auf weißem Grund. Nur dekorativ, nie Text. */
+
+  /* Semantische Tokens (Dark als Leitthema) */
+  --bg: var(--tiefschwarz);
+  --surface: var(--dunkelgrau);
+  --text: var(--weiss);
+  --text-muted: var(--grau-text-hell);
+  --accent: var(--gelb);
+  --on-accent: var(--schwarz);
+  --accent-text: var(--gelb);
+  --border: var(--dunkelgrau);
+  --border-strong: var(--grau-mittel);
+  --focus-ring: var(--gelb);
+  --muster-fleck: var(--dunkelgrau);
+  --leitsatz: #332800;
+  --wasserzeichen: #241c00;
+}
+
+[data-theme="light"] {
+  --bg: var(--weiss);
+  --surface: var(--grau-hell);
+  --text: var(--dunkelgrau);
+  --text-muted: var(--grau-text-dunkel);
+  --accent: var(--gelb);
+  --on-accent: var(--schwarz);
+  --accent-text: var(--dunkelgrau);
+  --border: var(--grau-hell);
+  --border-strong: var(--grau-mittel);
+  --focus-ring: var(--dunkelgrau);
+  --muster-fleck: var(--gelb-tint);
+  --leitsatz: #fff4cc;
+  --wasserzeichen: #fff8dc;
+}
+
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+
+  --font-display: "Barlow Semi Condensed", "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  --font-sans: "Barlow", Arial, system-ui, sans-serif;
+  --font-mono: "Courier New", Courier, monospace;
+}
+
+/* Lokale Schriftarten (offline-fähig, OFL-Lizenz) */
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("fonts/BarlowSemiCondensed-Light.woff") format("woff");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("fonts/BarlowSemiCondensed-Regular.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("fonts/BarlowSemiCondensed-Italic.woff") format("woff");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("fonts/BarlowSemiCondensed-Medium.woff") format("woff");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("fonts/BarlowSemiCondensed-MediumItalic.woff") format("woff");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("fonts/Barlow-Regular.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("fonts/Barlow-Medium.woff") format("woff");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
