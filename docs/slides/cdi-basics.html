@@ -6,6 +6,7 @@
   <title>CDI 4.0 Basics – Gepardec Training</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
   <link rel="stylesheet" href="./gepardec.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css">
   <style>
     /* Overflow-Schutz für 1920x1080 (840px nutzbare Höhe) */
     .reveal .slides section.slide-light h1,
@@ -70,12 +71,12 @@
       font-size: 26px;
       line-height: 1.3;
     }
-    .slide-dark code:not(.gp-hl) {
+    .slide-dark :not(pre) > code:not(.gp-hl) {
       color: #FFC800;
       background: rgba(255, 200, 0, 0.12);
       padding: 2px 8px;
     }
-    .slide-light code:not(.gp-hl) {
+    .slide-light :not(pre) > code:not(.gp-hl) {
       color: #2b2b2b;
       background: rgba(0, 0, 0, 0.07);
       padding: 2px 8px;
@@ -84,6 +85,34 @@
       border-top: 6px solid #FFC800;
       padding: 20px 24px;
       background: rgba(255, 200, 0, 0.06);
+    }
+    .reveal pre.gepardec-code { padding: 0; background: #1E1E1E; border: 1px solid #333; }
+    .reveal pre.gepardec-code code.hljs { padding: 18px 24px; font-family: var(--gepardec-mono); font-size: 23px; line-height: 1.35; background: #1E1E1E; }
+    .reveal .slide-light pre.gepardec-code { background: #FAFAFA; border: 1px solid #DCDCDC; }
+    .reveal .slide-light pre.gepardec-code code.hljs { background: #FAFAFA; color: #2B2B2B; }
+    .reveal .slide-light .hljs-keyword,
+    .reveal .slide-light .hljs-selector-tag { color: #0033B3; font-weight: 600; }
+    .reveal .slide-light .hljs-meta { color: #8A6D00; font-weight: 600; }
+    .reveal .slide-light .hljs-string { color: #067D17; }
+    .reveal .slide-light .hljs-comment { color: #8C8C8C; font-style: italic; }
+    .reveal .slide-light .hljs-title,
+    .reveal .slide-light .hljs-type,
+    .reveal .slide-light .hljs-built_in { color: #00627A; }
+    .reveal .slide-light .hljs-number,
+    .reveal .slide-light .hljs-literal { color: #1750EB; }
+    .slide-dark .exercise-box a,
+    .slide-dark .path-card a { color: #FFC800; }
+    .slide-light .exercise-box a,
+    .slide-light .path-card a { color: #007A87; }
+    .reveal .slides section .path-card p {
+      font-size: 26px;
+      line-height: 1.35;
+      margin: 6px 0;
+    }
+    .exercise-meta {
+      font-size: 26px;
+      font-style: normal;
+      margin-bottom: 16px;
     }
   </style>
 </head>
@@ -102,100 +131,178 @@
       <section class="slide-light">
         <h1>AGENDA // TEIL 1: BASICS</h1>
         <table class="agenda-table">
-          <tr><td class="num">// 1</td><td>Dein Arbeitsweg: WildFly Web-UI oder Unit-Tests</td></tr>
-          <tr><td class="num">// 2</td><td>Motivation: Warum DI &amp; CDI?</td></tr>
-          <tr><td class="num">// 3</td><td>Block A: Injection &amp; Scopes (+ Übung 1–2)</td></tr>
-          <tr><td class="num">// 4</td><td>Block B: Lifecycle, Qualifiers &amp; Producers (+ Übung 3–5)</td></tr>
-          <tr><td class="num">// 5</td><td>Block C &amp; D: Interceptors, Decorators &amp; Events (+ Übung 6–8)</td></tr>
+          <tr><td class="num">// 1</td><td>Warum DI &amp; CDI?</td></tr>
+          <tr><td class="num">// 2</td><td>Choose your style: WildFly Web-UI oder Unit-Tests</td></tr>
+          <tr><td class="num">// 3</td><td>Injection &amp; Scopes</td></tr>
+          <tr><td class="num">// 4</td><td>Lifecycle, Qualifiers &amp; Producers</td></tr>
+          <tr><td class="num">// 5</td><td>Interceptors, Decorators &amp; Events</td></tr>
         </table>
+        <aside class="notes">
+          <ul>
+            <li>Kurzer Überblick über den Vormittag: zuerst ~20 Min. Grundlagen (Warum DI & CDI?), danach im Wechsel kurze Theorie-Blöcke und direkte Übungen.</li>
+            <li>Hinweis: Fragen jederzeit direkt reinrufen – wir halten das interaktiv.</li>
+          </ul>
+        </aside>
       </section>
 
-      <!-- 3. Zweigleisiger Einstieg -->
+      <!-- 3. Motivation: Das Problem -->
       <section class="slide-dark">
-        <h1>WÄHLE DEINEN ARBEITSWEG</h1>
-        <div class="cols-2">
-          <div class="path-card">
-            <h2>// Option A: WildFly + Web-UI</h2>
-            <ul class="gepardec-list">
-              <li>Start: <code>mvn wildfly:run</code> (oder IDE)</li>
-              <li>URL: <code>localhost:8080/cditraining/api/welcome</code></li>
-              <li><strong>Vorteil:</strong> Echte HTTP-Requests, Browser-Sessions &amp; visuelles Feedback</li>
-            </ul>
-          </div>
-          <div class="path-card">
-            <h2>// Option B: JUnit 5 + Weld SE</h2>
-            <ul class="gepardec-list">
-              <li>Start: Play-Button in IntelliJ bei <code>*Test</code></li>
-              <li>CLI: <code>mvn test -DexcludedGroups= -Dtest=InjectTest</code></li>
-              <li><strong>Vorteil:</strong> Sekundenschnell ohne Server, Fokus auf Code &amp; Debugger</li>
-            </ul>
-          </div>
-        </div>
-        <p class="gp-lead">Code liegt in <code>src/main/java</code>, Tests in <code>src/test/java</code> (mit <code>@Tag("exercise")</code>) – jederzeit wechselbar.</p>
-      </section>
-
-      <!-- 4. Motivation: Das Problem -->
-      <section class="slide-light">
         <h1>DAS PROBLEM: HART VERDRAHTET</h1>
-        <pre class="gepardec-code">public class PetClinic {
+        <pre class="gepardec-code"><code class="language-java" data-trim>public class PetClinic {
   private AppointmentService service = new AppointmentService();
 
   public Appointment book(LocalDateTime time, String desc) {
     return service.book(new Appointment(time, desc));
   }
-}</pre>
+}</code></pre>
         <ul class="gepardec-list" style="margin-top: 20px;">
-          <li><strong>Nicht testbar:</strong> Kein Mock für <code>AppointmentService</code> möglich</li>
+          <li><strong>Nur als Ganzes testbar:</strong> Kein Mock für <code>AppointmentService</code> möglich</li>
           <li><strong>Enge Kopplung:</strong> Austausch der Implementierung erfordert Code-Änderung</li>
         </ul>
+        <aside class="notes">
+          <ul>
+            <li>Mit new AppointmentService() im Feld lässt sich PetClinic nicht isoliert testen – ein Unit-Test spricht immer die echte Datenbank mit an.</li>
+            <li>Austausch für Tests oder andere Umgebungen erfordert direkten Umbau der Klasse.</li>
+            <li>Frage ans Publikum: Wie würden wir das in reinem Java ohne Framework testbar machen? -> Überleitung zu Manuelles DI.</li>
+          </ul>
+        </aside>
       </section>
 
-      <!-- 5. Motivation: Die Lösung -->
+      <!-- 4. Motivation: Erster Schritt (Manuelles DI) -->
+      <section class="slide-light">
+        <h1>ERSTER SCHRITT: MANUELLES DI</h1>
+        <pre class="gepardec-code"><code class="language-java" data-trim>public class PetClinic {
+  private final AppointmentService service;
+  public PetClinic(AppointmentService service) { this.service = service; }
+}
+
+// Aufrufer muss alles selbst zusammenbauen:
+PetClinic clinic = new PetClinic(new AppointmentService(new Database()));</code></pre>
+        <ul class="gepardec-list" style="margin-top: 20px;">
+          <li><strong>Vorteil:</strong> Jetzt testbar – ein Mock kann übergeben werden</li>
+        </ul>
+        <aside class="notes">
+          <ul>
+            <li>Constructor Injection löst das Test-Problem: Im Unit-Test übergeben wir einfach einen Mock.</li>
+            <li>Bei 3 Klassen wirkt das noch harmlos – aber genau hier entsteht das nächste Problem, wenn die App wächst.</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- 5. Brücke Teil 1: Warum reicht manuelles DI nicht? -->
       <section class="slide-dark">
-        <h1>INVERSION OF CONTROL MIT CDI</h1>
-        <pre class="gepardec-code">@ApplicationScoped
+        <h1>WARUM REICHT MANUELLES DI NICHT?</h1>
+        <div class="cols-2">
+          <div>
+            <h2>// Die <code>new</code>-Lawine im Projekt</h2>
+            <pre class="gepardec-code"><code class="language-java" data-trim>Database db = new Database(config); // 1x App
+AuditLog log = new AuditLog(db);
+MailClient mail = new MailClient(cfg);
+UserCtx ctx = new UserCtx(req);     // pro Request
+PetClinic clinic = new PetClinic(
+  new AppointmentService(db, log, mail, ctx));</code></pre>
+          </div>
+          <div>
+            <h2>// Probleme</h2>
+            <ul class="gepardec-list">
+              <li><strong>Alles selbst bauen:</strong><br>50+ Objekte manuell instanziieren &amp; verdrahten</li>
+              <li><strong>Hart verdrahtet:</strong><br>Fixe <code>new</code>-Aufrufe erschweren Dev/Test/Prod-Wechsel</li>
+              <li><strong>Lebensdauer &amp; Cleanup:</strong><br>Anwendungs-, Session- und Request-Objekte von Hand aufräumen</li>
+            </ul>
+          </div>
+        </div>
+        <aside class="notes">
+          <ul>
+            <li>In echten Projekten hängen 50+ Services, Repositories, Caches und Logger aneinander.</li>
+            <li>Ohne Container muss der Aufrufer nicht nur alles verdrahten, sondern auch wissen, was 1x pro App und was pro Request lebt – und wer Ressourcen am Ende schließt.</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- 6. Brücke Teil 2: Die Lösung (Container) -->
+      <section class="slide-light">
+        <h1>DIE LÖSUNG: EIN CONTAINER</h1>
+        <ul class="gepardec-list">
+          <li><strong>Instanziierung &amp; Verdrahtung:</strong> Der Container löst den kompletten Abhängigkeitsgraphen automatisch auf</li>
+          <li><strong>Lebensdauer &amp; Cleanup:</strong> Erzeugt Instanzen und <strong>räumt sie automatisiert wieder auf</strong></li>
+          <li><strong>Konfigurierbarkeit:</strong> Implementierungen können getauscht werden, ohne Aufrufer-Code zu ändern</li>
+        </ul>
+        <aside class="notes">
+          <ul>
+            <li>Kernidee: Statt selbst new aufzurufen, übernimmt ein zentraler Container Instanziierung, Graph-Auflösung und Lifecycle.</li>
+            <li>Besonders wichtig: Das automatisierte Aufräumen (z. B. Connections, Thread-Pools) am Ende eines Scopes und die Konfigurierbarkeit ohne Code-Änderung.</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- 7. Motivation: Die Lösung mit CDI -->
+      <section class="slide-dark">
+        <h1>FINALE VERSION DES BEISPIELS</h1>
+        <pre class="gepardec-code"><code class="language-java" data-trim>@ApplicationScoped
 public class PetClinic {
   @Inject
   private AppointmentService service; // Container liefert die Instanz
-}</pre>
+}</code></pre>
         <ul class="gepardec-list" style="margin-top: 20px;">
-          <li><strong>Dependency Injection:</strong> Abhängigkeiten werden von außen bereitgestellt</li>
-          <li><strong>Typ-sicher:</strong> Auswahl über Java-Typen &amp; Annotationen statt Strings</li>
+          <li><strong>Dependency Injection:</strong> Abhängigkeiten werden automatisch bereitgestellt</li>
+          <li><strong>Typ-sicher:</strong> Auswahl über Java-Typen &amp; Annotationen</li>
           <li><strong>Kontext-bewusst:</strong> Der Container steuert Lebensdauer &amp; Sichtbarkeit (Scopes)</li>
         </ul>
+        <aside class="notes">
+          <ul>
+            <li>Hollywood-Prinzip: Don't call us, we'll call you – der Container injiziert, was die Bean per <code>@Inject</code> anfordert.</li>
+            <li>Wichtig: Auswahl läuft über Java-Typen + Annotationen (Compile-time sicherer als String-Namen).</li>
+          </ul>
+        </aside>
       </section>
 
-      <!-- 6. Was ist CDI? (Buchberger: Reduktion auf Bekanntes, zirkularitätsfrei) -->
+      <!-- 8. Was ist CDI? (Spezifischer Standard-Container vs. Alternativen) -->
       <section class="slide-light">
-        <h1>WAS IST CDI? // CONTAINER &amp; BEANS</h1>
-        <p class="gp-lead">Statt <code>new</code> im eigenen Code übernimmt ein <strong>Verwalter (CDI-Container)</strong> Erzeugung, Verdrahtung und Lebensdauer deiner Objekte (<strong>Beans</strong>).</p>
-        <ul class="gepardec-list" style="margin-top: 22px;">
-          <li><strong>C (Contexts):</strong> Wann wird ein Objekt erzeugt und wieder zerstört? (Scopes)</li>
-          <li><strong>DI (Dependency Injection):</strong> Wer bekommt welches Objekt injiziert? (Typ-sicher)</li>
-          <li><strong>Standard &amp; Implementierungen:</strong> CDI 4.0 (Jakarta EE 10) – z. B. <strong>Weld</strong> (WildFly), <strong>OpenWebBeans</strong>, <strong>ArC</strong> (Quarkus)</li>
+        <h1>WAS IST CDI?</h1>
+        <p class="gp-lead"><strong>CDI</strong> (<em>Contexts &amp; Dependency Injection</em>) ist <strong>ein spezifischer, standardisierter DI-Container</strong> für Erzeugung, Verdrahtung und Lebensdauer von Objekten.</p>
+        <ul class="gepardec-list" style="margin-top: 20px;">
+          <li><strong>CDI-Implementierungen:</strong> <strong>Weld</strong> (WildFly), <strong>OpenWebBeans</strong> (Apache), <strong>ArC</strong> (Quarkus)</li>
+          <li><strong>Alternativen:</strong> z. B. <strong>Spring Framework</strong>, <strong>Google Guice</strong> – gleiches Prinzip, anderes Ökosystem</li>
         </ul>
+        <aside class="notes">
+          <strong>The Genesis of CDI – A Timeline of Ideas:</strong><br>
+          <ul>
+            <li><strong>Early 2000s:</strong> The Rise of Dependency Injection (DI) &amp; Inversion of Control (IoC) principles (Spring Framework &amp; Google Guice; Need for standardized DI in Java EE becomes apparent)</li>
+            <li><strong>Mid 2000s:</strong> Java EE &amp; Community Efforts (Discussions start within the Java Community Process (JCP))</li>
+            <li><strong>2007–2009:</strong> Standardization Takes Shape – JSR 330 (<code>javax.inject</code>: minimal set of DI annotations) &amp; JSR 299 (CDI, originally "Web Beans": comprehensive DI framework)</li>
+            <li><strong>2009:</strong> CDI 1.0 &amp; Java EE 6</li>
+            <li><strong>Post 2009:</strong> Evolution &amp; Jakarta EE (CDI 1.1/1.2/2.0 &rarr; CDI 3.0 <code>jakarta.enterprise</code> &rarr; CDI 4.0 Jakarta EE 10 / CDI Lite &rarr; CDI 4.1 Jakarta EE 11)</li>
+          </ul>
+        </aside>
       </section>
 
-      <!-- 7. Wie funktioniert CDI grundsätzlich? (3 Schritte + +/- Prinzip) -->
+      <!-- 9. Wie funktioniert CDI grundsätzlich? (Folie: nur Grundprinzip; Details in Notes) -->
       <section class="slide-dark">
-        <h1>WIE FUNKTIONIERT CDI? // 3 SCHRITTE</h1>
+        <h1>WIE FUNKTIONIERT CDI?</h1>
         <div class="cols-3" style="margin-top: 16px;">
           <div class="path-card">
             <h2>// 1. Discovery</h2>
-            <p style="font-size: 27px; line-height: 1.35;">Beim Start scannt CDI deine Klassen. Ab CDI 4.0 gilt bei leerer <code>beans.xml</code>: nur Klassen mit Scope-Annotation werden Beans.</p>
+            <p style="font-size: 29px; line-height: 1.35;">Beim Start scannt der Container deine Klassen und erkennt alle verwalteten Beans.</p>
           </div>
           <div class="path-card">
             <h2>// 2. Resolution</h2>
-            <p style="font-size: 27px; line-height: 1.35;">Für jedes <code>@Inject</code> sucht CDI genau <strong>1</strong> Bean (Typ + Qualifier).<br><strong>0</strong> = Unsatisfied, <strong>&gt;1</strong> = Ambiguous.</p>
+            <p style="font-size: 29px; line-height: 1.35;">Für jedes <code>@Inject</code> sucht CDI typ-sicher genau eine passende Bean.</p>
           </div>
           <div class="path-card">
             <h2>// 3. Client-Proxy</h2>
-            <p style="font-size: 27px; line-height: 1.35;">Bei Normal Scopes injiziert CDI einen <strong>Stellvertreter (Proxy)</strong>. Erst beim Methodenaufruf holt er die echte Instanz aus dem Kontext.</p>
+            <p style="font-size: 29px; line-height: 1.35;">CDI injiziert einen Stellvertreter, der zur Laufzeit auf die Instanz im aktiven Kontext zugreift.</p>
           </div>
         </div>
+        <aside class="notes">
+          <ul>
+            <li><strong>1. Discovery:</strong> Beim Container-Start werden Klassen gescannt. Ab CDI 4.0 gilt bei leerer <code>beans.xml</code> standardmäßig <code>bean-discovery-mode="annotated"</code> (nur Klassen mit Bean-Defining-Annotation wie <code>@ApplicationScoped</code>, <code>@RequestScoped</code> etc. werden Beans).</li>
+            <li><strong>2. Resolution:</strong> Typ-sichere Auflösung über Typ + Qualifier beim Start (Fail-Fast!). <strong>0 Treffer</strong> = <code>UnsatisfiedResolutionException</code>, <strong>&gt;1 Treffer</strong> = <code>AmbiguousResolutionException</code>.</li>
+            <li><strong>3. Client-Proxy:</strong> Bei Normal Scopes (<code>@RequestScoped</code>, <code>@SessionScoped</code>, <code>@ApplicationScoped</code>) wird nicht direkt die echte Instanz injiziert, sondern ein Proxy. Erst beim ersten Methodenaufruf holt/erzeugt der Proxy die echte Instanz (Lazy Instantiation).</li>
+          </ul>
+        </aside>
       </section>
 
-      <!-- 8. CDI im Überblick (Einordnung vs. EJB) -->
+      <!-- 10. CDI im Überblick (Einordnung vs. EJB) -->
       <section class="slide-light">
         <h1>CDI 4.0 VS. EJB IM ÜBERBLICK</h1>
         <table class="gp-table" style="font-size: 26px;">
@@ -224,11 +331,51 @@ public class PetClinic {
             </tr>
           </tbody>
         </table>
+        <aside class="notes">
+          <ul>
+            <li>CDI ist heute das primäre Komponentenmodell in Jakarta EE; EJBs braucht man meist nur noch für spezielle Anforderungen wie Remote-RMI oder EJB-Timer.</li>
+            <li>Ab CDI 4.0 gilt bei leerer beans.xml standardmäßig bean-discovery-mode='annotated' – Klassen ohne Scope-Annotation werden nicht mehr automatisch als Bean registriert.</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- 11. Zäsur: Erste Pause & Übergang zum praktischen Teil -->
+      <section class="section-divider-ascii">
+        <h1>Praktischer Teil</h1>
+      </section>
+
+      <!-- 12. Zweigleisiger Einstieg (vor Block A: Injection & Scopes) -->
+      <section class="slide-light">
+        <h1>CHOOSE YOUR STYLE</h1>
+        <div class="cols-2">
+          <div class="path-card">
+            <h2>// Option A: WildFly + Web-UI</h2>
+            <ul class="gepardec-list">
+              <li>Start: <code>mvn wildfly:run</code> (oder IDE)</li>
+              <li>URL: <code>localhost:8080/cditraining/api/welcome</code></li>
+              <li><strong>Vorteil:</strong> Echte HTTP-Requests, Browser-Sessions &amp; visuelles Feedback</li>
+            </ul>
+          </div>
+          <div class="path-card">
+            <h2>// Option B: JUnit 5 + Weld SE</h2>
+            <ul class="gepardec-list">
+              <li>Start: Play-Button in IntelliJ bei <code>*Test</code></li>
+              <li><strong>Vorteil:</strong> Sekundenschnell ohne Server, Fokus auf Code &amp; Debugger</li>
+            </ul>
+          </div>
+        </div>
+        <p class="gp-lead">Code liegt in <code>src/main/java</code>, Tests in <code>src/test/java</code>.</p>
+        <aside class="notes">
+          <ul>
+            <li>Beide Wege sind gleichwertig: WildFly zeigt echte HTTP-Requests & Browser-Sessions, JUnit 5 + Weld SE läuft sekundenschnell direkt in IntelliJ.</li>
+            <li>Hinweis: Basic-Übungen tragen @Tag('exercise') und werden bei einfachem 'mvn test' übersprungen – in IntelliJ einfach den grünen Play-Button der Testklasse drücken.</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- 7. Zwischenfolie Block A -->
       <section class="section-divider">
-        <h1>Block A: Injection &amp; Scopes</h1>
+        <h1>Injection &amp; Scopes</h1>
       </section>
 
       <!-- 8. Injection -->
@@ -237,15 +384,15 @@ public class PetClinic {
         <div class="cols-2">
           <div>
             <h2>// Field Injection</h2>
-            <pre class="gepardec-code">@RequestScoped
+            <pre class="gepardec-code"><code class="language-java" data-trim>@RequestScoped
 public class MyController {
   @Inject
   private MyService service;
-}</pre>
+}</code></pre>
           </div>
           <div>
             <h2>// Constructor Injection</h2>
-            <pre class="gepardec-code">@RequestScoped
+            <pre class="gepardec-code"><code class="language-java" data-trim>@RequestScoped
 public class MyController {
   private MyService service;
   public MyController() {} // Für Proxy
@@ -253,12 +400,19 @@ public class MyController {
   public MyController(MyService s) {
     this.service = s;
   }
-}</pre>
+}</code></pre>
           </div>
         </div>
         <ul class="gepardec-list" style="margin-top: 18px;">
           <li><strong>Regel:</strong> Wer CDI-Beans nutzt, muss selbst vom CDI-Container verwaltet werden (kein <code>new</code>)</li>
         </ul>
+        <aside class="notes">
+          <ul>
+            <li>Praxis-Empfehlung: Constructor Injection für Pflicht-Abhängigkeiten (bessere Testbarkeit ohne Container, final-Felder möglich).</li>
+            <li>Wichtige JAX-RS-/Proxy-Falle: Normal-Scoped-Beans brauchen für die Proxy-Erzeugung einen no-arg Konstruktor (außer in Quarkus ArC).</li>
+            <li>Häufigster Anfängerfehler: Eine Bean mit new erzeugen – dann weiß CDI nichts von ihr und @Inject bleibt null.</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- 9. Scopes Übersicht -->
@@ -271,6 +425,13 @@ public class MyController {
           <li><code>@Dependent</code> – <strong>Pseudo-Scope</strong> (Standard): Lebensdauer der besitzenden Bean</li>
         </ul>
         <p class="gp-lead">Normal Scopes erzeugen <strong>Client-Proxies</strong> und instanziieren <strong>lazy</strong> beim ersten Aufruf.</p>
+        <aside class="notes">
+          <ul>
+            <li>@Dependent ist der Default-Scope, wenn keine andere Annotation angegeben ist – und ein Pseudo-Scope (kein eigener Proxy).</li>
+            <li>@SessionScoped-Beans müssen java.io.Serializable implementieren (wichtig für Session-Passivierung/Clustering).</li>
+            <li>Normal Scopes erzeugen Client-Proxies und instanziieren die echte Bean erst beim ersten Methodenaufruf (lazy).</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- 12. Scopes Lebensdauer im Zeitverlauf (klar, ohne Conversation-Ballast) -->
@@ -297,6 +458,12 @@ public class MyController {
           </div>
         </div>
         <p class="gp-lead" style="margin-top: 22px;"><strong>@Dependent</strong> hat <strong>keinen</strong> eigenen Zeitstrahl – es klebt immer an der Lebensdauer der Besitzer-Bean.</p>
+        <aside class="notes">
+          <ul>
+            <li>Betonen: @RequestScoped funktioniert auch komplett ohne HTTP-Session (REST-APIs, Batch, Weld-Tests).</li>
+            <li>@Dependent hat keinen eigenen Zeitstrahl – es klebt an der Lebensdauer der Besitzer-Bean.</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- 13. Scopes: Was passiert beim Mischen? -->
@@ -312,11 +479,11 @@ public class MyController {
           <tbody>
             <tr>
               <td><code>@ApplicationScoped</code> → <code>@RequestScoped</code></td>
-              <td><strong>Funktioniert (+):</strong> Client-Proxy liefert pro Request die passende Instanz.</td>
+              <td><strong>Funktioniert:</strong> Client-Proxy liefert pro Request die passende Instanz.</td>
             </tr>
             <tr>
               <td><code>@RequestScoped</code> → <code>@Dependent</code></td>
-              <td><strong>Exklusiv (+):</strong> Lebt genau diesen einen Request, gehört nur dieser Bean.</td>
+              <td><strong>Exklusiv:</strong> Lebt genau diesen einen Request, gehört nur dieser Bean.</td>
             </tr>
             <tr>
               <td><code>@SessionScoped</code> → <code>@Dependent</code></td>
@@ -324,26 +491,78 @@ public class MyController {
             </tr>
           </tbody>
         </table>
+        <aside class="notes">
+          <ul>
+            <li>Application -> Request funktioniert sicher, weil der Proxy im Hintergrund für jeden Request die passende Instanz holt.</li>
+            <li>Falle Session -> Dependent: Die Dependent-Bean wird über alle Requests derselben Session mitgeschleppt, obwohl man oft 'pro Aufruf neu' erwartet.</li>
+          </ul>
+        </aside>
       </section>
 
-      <!-- 12. Übung Block A -->
+      <!-- Übung 1: Injection -->
       <section class="slide-light">
-        <h1>HANDS-ON // ÜBUNG 1 &amp; 2</h1>
-        <div class="exercise-box">
-          <h2>1. Injection (<code>...basic.inject</code>)</h2>
-          <p><strong>UI:</strong> <code>/api/basic/inject/field</code> &amp; <code>/constructor</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>InjectTest</code></p>
-          <p><strong>Ziel:</strong> Fehler bei Field- und Constructor-Injection beheben (<code>@Inject</code>, leerer Konstruktor).</p>
+        <h1>ÜBUNG 1: INJECTION</h1>
+        <p class="exercise-meta"><strong>Package:</strong> <code>at.gepardec.training.cdi.basic.inject</code></p>
+        <div class="cols-2">
+          <div class="path-card">
+            <h2>// Unit-Test</h2>
+            <p><code>InjectTest</code></p>
+          </div>
+          <div class="path-card">
+            <h2>// Web-UI (WildFly)</h2>
+            <p><a href="http://localhost:8080/cditraining/api/basic/inject/field" target="_blank">/api/basic/inject/field</a></p>
+            <p><a href="http://localhost:8080/cditraining/api/basic/inject/constructor" target="_blank">/api/basic/inject/constructor</a></p>
+          </div>
         </div>
-        <div class="exercise-box">
-          <h2>2. Scopes (<code>...basic.scopes</code>)</h2>
-          <p><strong>UI:</strong> <code>/api/basic/scopes/basic</code>, <code>/mixed</code>, <code>/dependent</code> &nbsp;|&nbsp; <strong>Tests:</strong> <code>Scopes*Test</code></p>
-          <p><strong>Ziel:</strong> Scopes korrigieren und Zählerverhalten (auch im Inkognito-Tab / Test) prüfen.</p>
+        <ul class="gepardec-list" style="margin-top: 24px;">
+          <li>Endpunkte aufrufen (oder Test starten) und die Fehler analysieren</li>
+          <li><strong>Field Injection</strong> &amp; <strong>Constructor Injection</strong> reparieren (<code>@Inject</code>, leerer Konstruktor)</li>
+        </ul>
+        <aside class="notes">
+          <strong>Lösung Übung 1 (Injection):</strong>
+          <ul>
+            <li><strong><code>InjectFieldController</code>:</strong> <code>private InjectModel model = new InjectModel();</code> ersetzen durch <code>@Inject private InjectModel model;</code></li>
+            <li><strong><code>InjectConstructorController</code>:</strong> Fehlende <code>@Inject</code>-Annotation am Konstruktor <code>public InjectConstructorController(InjectModel model)</code> ergänzen.</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- Übung 2: Scopes -->
+      <section class="slide-dark">
+        <h1>ÜBUNG 2: SCOPES</h1>
+        <p class="exercise-meta"><strong>Package:</strong> <code>at.gepardec.training.cdi.basic.scopes</code></p>
+        <div class="cols-2">
+          <div class="path-card">
+            <h2>// Unit-Tests</h2>
+            <p><code>ScopesBasicTest</code></p>
+            <p><code>ScopesMixedTest</code></p>
+            <p><code>ScopesDependentTest</code></p>
+          </div>
+          <div class="path-card">
+            <h2>// Web-UI (WildFly)</h2>
+            <p>
+              <a href="http://localhost:8080/cditraining/api/basic/scopes/basic" target="_blank">/api/basic/scopes/basic</a><br>
+              <a href="http://localhost:8080/cditraining/api/basic/scopes/mixed" target="_blank">/api/basic/scopes/mixed</a><br>
+              <a href="http://localhost:8080/cditraining/api/basic/scopes/dependent" target="_blank">/api/basic/scopes/dependent</a>
+            </p>
+          </div>
         </div>
+        <ul class="gepardec-list" style="margin-top: 24px;">
+          <li>Korrigiere die Scope-Annotationen in den Basic-, Mixed- und Dependent-Beans und überprüfe das unterschiedliche Zähler- und Lebensdauerverhalten (auch beim Reload bzw. im Inkognito-Tab).</li>
+        </ul>
+        <aside class="notes">
+          <strong>Lösung Übung 2 (Scopes):</strong>
+          <ul>
+            <li><strong>Basic:</strong> <code>RequestBean</code>: <code>@ApplicationScoped</code> &rarr; <code>@RequestScoped</code>; <code>SessionBean</code>: <code>@SessionScoped</code> ergänzen; <code>ApplicationBean</code>: <code>@ApplicationScoped</code> ergänzen.</li>
+            <li><strong>Mixed:</strong> <code>MixedApplicationBean</code>: <code>@Dependent</code> &rarr; <code>@ApplicationScoped</code>; <code>MixedRequestBean</code>: <code>@ApplicationScoped</code> &rarr; <code>@RequestScoped</code>; <code>MixedSessionBean</code>: <code>@RequestScoped</code> &rarr; <code>@SessionScoped</code>.</li>
+            <li><strong>Dependent:</strong> <code>@Dependent</code> an <code>DependentBean</code> ergänzen.</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- 13. Zwischenfolie Block B -->
       <section class="section-divider-ascii">
-        <h1>Block B: Lifecycle &amp; Qualifiers</h1>
+        <h1>Lifecycle &amp; Qualifiers</h1>
       </section>
 
       <!-- 15. Initialization -->
@@ -355,25 +574,50 @@ public class MyController {
         </ul>
         <div class="cols-2" style="margin-top: 16px;">
           <div>
-            <pre class="gepardec-code">// Falsch (-): Im Konstruktor ist @Inject noch NULL
-public MyBean() { service.init(); }</pre>
+            <pre class="gepardec-code"><code class="language-java" data-trim>// Falsch: Im Konstruktor ist @Inject noch NULL
+public MyBean() { service.init(); }</code></pre>
           </div>
           <div>
-            <pre class="gepardec-code">// Richtig (+): Erst nach Injection initialisieren
+            <pre class="gepardec-code"><code class="language-java" data-trim>// Richtig: Erst nach Injection initialisieren
 @PostConstruct void init() { service.init(); }
-@PreDestroy    void close() { pool.shutdown(); }</pre>
+@PreDestroy    void close() { pool.shutdown(); }</code></pre>
           </div>
         </div>
+        <aside class="notes">
+          <ul>
+            <li>Reihenfolge beim Start: Konstruktor -> @Injects befüllen -> @PostConstruct.</li>
+            <li>Deshalb knallt der Zugriff auf injizierte Felder im Konstruktor immer mit einer NullPointerException.</li>
+            <li>@PreDestroy läuft direkt vor dem Zerstören des Scopes (z. B. Server-Shutdown bei @ApplicationScoped, Request-Ende bei @RequestScoped).</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- 16. Qualifiers: Wozu in der Praxis? -->
       <section class="slide-light">
         <h1>QUALIFIERS: WOZU IN DER PRAXIS?</h1>
-        <ul class="gepardec-list">
-          <li><strong>Strategy-Pattern:</strong> Ein Interface, mehrere Implementierungen – z. B. <code>PdfExporter</code> vs. <code>CsvExporter</code> oder <code>PaypalPayment</code> vs. <code>CardPayment</code></li>
-          <li><strong>Problem (-):</strong> <code>@Inject Exporter e;</code> wirft <code>AmbiguousResolutionException</code></li>
-          <li><strong>Lösung (+):</strong> Typ-sichere Auswahl per Annotation statt fehleranfälliger String-Namen</li>
-        </ul>
+        <div class="cols-2">
+          <div>
+            <h2>// Strategy-Pattern</h2>
+            <pre class="gepardec-code"><code class="language-java" data-trim>public interface Exporter { void export(); }
+
+public class PdfExporter implements Exporter { }
+public class CsvExporter implements Exporter { }</code></pre>
+          </div>
+          <div>
+            <h2>// Eindeutige Auswahl</h2>
+            <ul class="gepardec-list">
+              <li><strong>Problem:</strong><br>Woher soll der Container wissen, welche Instanz er injizieren soll?</li>
+              <li><strong>Lösung:</strong><br>Typ-sichere Auswahl per Annotation</li>
+            </ul>
+          </div>
+        </div>
+        <aside class="notes">
+          <ul>
+            <li>Ohne Qualifier wirft CDI beim Start eine AmbiguousResolutionException, sobald zwei Klassen dasselbe Interface implementieren.</li>
+            <li>Qualifiers ermöglichen typsicheres Strategy-Pattern statt fehleranfälliger String-Namen.</li>
+            <li>Erweiterung des Strategy-Patterns: Der Verwender wählt die gewünschte Strategie semantisch über den Qualifier, ohne die konkrete Implementierungsklasse oder deren Erzeugung kennen zu müssen.</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- 17. Qualifiers: Definition & Anwendung -->
@@ -382,83 +626,180 @@ public MyBean() { service.init(); }</pre>
         <div class="cols-2">
           <div>
             <h2>// 1. Definieren</h2>
-            <pre class="gepardec-code">@Qualifier
+            <pre class="gepardec-code"><code class="language-java" data-trim>@Qualifier
 @Retention(RUNTIME)
-@Target({FIELD, TYPE, METHOD})
+@Target({FIELD, TYPE, METHOD, PARAMETER})
 public @interface ShapeType {
   Type value();
-}</pre>
+  enum Type { CIRCLE, RECTANGLE, TRIANGLE }
+}</code></pre>
           </div>
           <div>
             <h2>// 2. Anwenden</h2>
-            <pre class="gepardec-code">@ShapeType(CIRCLE)
+            <pre class="gepardec-code"><code class="language-java" data-trim>@ShapeType(CIRCLE)
 public class Circle implements Shape {}
 
+@ShapeType(RECTANGLE)
+public class Rectangle implements Shape {}
+
 @Inject @ShapeType(CIRCLE)
-private Shape shape; // Eindeutig!</pre>
+private Shape shape; // Eindeutig!</code></pre>
           </div>
         </div>
         <ul class="gepardec-list" style="margin-top: 16px;">
           <li>Ohne eigenen Qualifier gilt automatisch <code>@Default</code></li>
         </ul>
+        <aside class="notes">
+          <ul>
+            <li>Wichtig: @Retention(RUNTIME) nicht vergessen, sonst sieht CDI die Annotation zur Laufzeit nicht.</li>
+            <li>Jede Bean ohne expliziten Qualifier erhält automatisch @Default; mit eigenem Qualifier verliert sie @Default (außer man annotiert beides).</li>
+            <li>Senior-Tipp: Zusatzattribute, die nicht zur Unterscheidung dienen sollen (z. B. Metadaten), mit @Nonbinding markieren.</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- 18. Producers -->
       <section class="slide-light">
         <h1>PRODUCERS: @PRODUCES &amp; @DISPOSES</h1>
-        <p class="gp-lead" style="margin-top: 0;"><strong>Wozu?</strong> Für Third-Party-Klassen ohne <code>@Inject</code> (<code>ObjectMapper</code>, <code>Logger</code>, <code>DataSource</code>) oder zur Laufzeit konfigurierte Objekte.</p>
-        <pre class="gepardec-code">@ApplicationScoped
+        <div class="cols-2">
+          <div>
+            <h2>// Prinzip &amp; Einsatz</h2>
+            <ul class="gepardec-list">
+              <li><strong>Fabrik für den Container:</strong> Zeigt dem Container, <em>wie</em> ein Objekt gebaut wird – inklusive Lebensdauer und Auswahlkriterien</li>
+              <li><strong>Typische Fälle:</strong> Fremde Bibliotheken ohne CDI-Unterstützung oder Objekte, die zur Laufzeit konfiguriert werden</li>
+              <li><strong>Aufräumen inklusive:</strong> Erzeugte Ressourcen (z. B. Verbindungen) werden am Ende der Lebensdauer automatisch bereinigt</li>
+            </ul>
+          </div>
+          <div>
+            <h2>// Beispiel</h2>
+            <pre class="gepardec-code"><code class="language-java" data-trim>@ApplicationScoped
 public class ShapeProducer {
-  @Produces @RequestScoped @ShapeType(CIRCLE)
-  public Shape createCircle() { return new Circle(42); }
+  @Produces @RequestScoped
+  @ShapeType(CIRCLE)
+  public Shape createCircle() {
+    return new Circle(42);
+  }
 
-  public void disposeCircle(@Disposes @ShapeType(CIRCLE) Shape s) { /* Cleanup */ }
-}</pre>
+  public void disposeCircle(
+      @Disposes @ShapeType(CIRCLE) Shape s) {
+    /* Cleanup */
+  }
+}</code></pre>
+          </div>
+        </div>
+        <aside class="notes">
+          <ul>
+            <li>Immer dann nötig, wenn wir den Quellcode einer Klasse nicht ändern können (Third-Party-Libs) oder dynamisch konfigurieren müssen.</li>
+            <li>@Disposes ist das Gegenstück zu @Produces – perfekt für Cleanup von Streams, Connections oder Clients.</li>
+          </ul>
+        </aside>
       </section>
 
-      <!-- 19. Übung Block B -->
+      <!-- Übung 3: Initialization -->
       <section class="slide-dark">
-        <h1>HANDS-ON // ÜBUNG 3, 4 &amp; 5</h1>
-        <div class="exercise-box">
-          <h2>3. Initialization (<code>...basic.initialization</code>)</h2>
-          <p><strong>UI:</strong> <code>/api/basic/initialization</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>InitializationTest</code> – Lifecycle in <code>BaseBean</code> umsetzen.</p>
+        <h1>ÜBUNG 3: INITIALIZATION</h1>
+        <p class="exercise-meta"><strong>Package:</strong> <code>at.gepardec.training.cdi.basic.initialization</code></p>
+        <div class="cols-2">
+          <div class="path-card">
+            <h2>// Unit-Test</h2>
+            <p><code>InitializationTest</code></p>
+          </div>
+          <div class="path-card">
+            <h2>// Web-UI (WildFly)</h2>
+            <p><a href="http://localhost:8080/cditraining/api/basic/initialization" target="_blank">/api/basic/initialization</a></p>
+          </div>
         </div>
-        <div class="exercise-box">
-          <h2>4. Qualifiers (<code>...basic.qualifiers</code>)</h2>
-          <p><strong>UI:</strong> <code>/api/basic/qualifiers</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>QualifiersTest</code> – Qualifier für <code>Circle</code> &amp; <code>Rectangle</code>.</p>
+        <ul class="gepardec-list" style="margin-top: 24px;">
+          <li><code>@PostConstruct</code> &amp; <code>@PreDestroy</code> in <code>BaseBean</code> implementieren</li>
+          <li>Methode der Bean im Controller aufrufen und Server-Logs beim Reload prüfen</li>
+        </ul>
+        <aside class="notes">
+          <strong>Lösung Übung 3 (Initialization):</strong>
+          <ul>
+            <li><code>@PostConstruct</code> an <code>BaseBean.logInit()</code> ergänzen.</li>
+            <li><code>@PreDestroy</code> an <code>BaseBean.logDestroy()</code> ergänzen.</li>
+            <li><code>InitializationController.get()</code>: Da Normal-Scoped-Beans lazy erzeugt werden, mindestens eine Methode aufrufen (z. B. <code>requestBean.toString();</code>).</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- Übung 4: Qualifiers -->
+      <section class="slide-light">
+        <h1>ÜBUNG 4: QUALIFIERS</h1>
+        <p class="exercise-meta"><strong>Package:</strong> <code>at.gepardec.training.cdi.basic.qualifiers</code></p>
+        <div class="cols-2">
+          <div class="path-card">
+            <h2>// Unit-Test</h2>
+            <p><code>QualifiersTest</code></p>
+          </div>
+          <div class="path-card">
+            <h2>// Web-UI (WildFly)</h2>
+            <p><a href="http://localhost:8080/cditraining/api/basic/qualifiers" target="_blank">/api/basic/qualifiers</a></p>
+          </div>
         </div>
-        <div class="exercise-box">
-          <h2>5. Producers (<code>...basic.producers</code>)</h2>
-          <p><strong>UI:</strong> <code>/api/basic/producers</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>ProducersTest</code> – <code>createCircles()</code> &amp; <code>createRectangles()</code>.</p>
+        <ul class="gepardec-list" style="margin-top: 24px;">
+          <li>Eigene <code>@Qualifier</code>-Annotation erstellen</li>
+          <li><code>Circle</code>, <code>Rectangle</code> und <code>QualifiersController</code> eindeutig annotieren</li>
+        </ul>
+        <aside class="notes">
+          <strong>Lösung Übung 4 (Qualifiers):</strong>
+          <ul>
+            <li>Neue Annotation <code>@QualifiedShape</code> (<code>@Qualifier</code>, <code>@Retention(RUNTIME)</code>, <code>@Documented</code>) mit <code>enum Variant {CIRCLE, RECTANGLE}</code> anlegen.</li>
+            <li><code>Circle</code>: <code>@QualifiedShape(Variant.CIRCLE)</code> ergänzen.</li>
+            <li><code>Rectangle</code>: <code>@Alternative</code> entfernen, <code>@QualifiedShape(Variant.RECTANGLE)</code> ergänzen.</li>
+            <li><code>QualifiersController</code>: Beide Qualifier auf die Felder <code>circle</code> und <code>rectangle</code> setzen.</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- Übung 5: Producers -->
+      <section class="slide-dark">
+        <h1>ÜBUNG 5: PRODUCERS</h1>
+        <p class="exercise-meta"><strong>Package:</strong> <code>at.gepardec.training.cdi.basic.producers</code></p>
+        <div class="cols-2">
+          <div class="path-card">
+            <h2>// Unit-Test</h2>
+            <p><code>ProducersTest</code></p>
+          </div>
+          <div class="path-card">
+            <h2>// Web-UI (WildFly)</h2>
+            <p><a href="http://localhost:8080/cditraining/api/basic/producers" target="_blank">/api/basic/producers</a></p>
+          </div>
         </div>
+        <ul class="gepardec-list" style="margin-top: 24px;">
+          <li>In <code>Producer</code> die Methoden <code>createCircles()</code> (<code>@RequestScoped</code>) und <code>createRectangles()</code> (<code>@ApplicationScoped</code>) umsetzen</li>
+          <li>Beide über Qualifier in <code>ProducersController</code> injizieren</li>
+        </ul>
+        <aside class="notes">
+          <strong>Lösung Übung 5 (Producers):</strong>
+          <ul>
+            <li>In <code>Producer</code>: <code>@Produces @RequestScoped @QualifiedShape(CIRCLE) public List&lt;Shape&gt; createCircles()</code> und <code>@Produces @ApplicationScoped @QualifiedShape(RECTANGLE) public List&lt;Shape&gt; createRectangles()</code> implementieren.</li>
+            <li>In <code>ProducersController</code>: Beide Listen mit <code>@Inject @QualifiedShape(...)</code> injizieren und via <code>Util.namesWithInstanceId(...)</code> ins Model (<code>circleList</code>, <code>rectangleList</code>) legen.</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- 20. Zwischenfolie Block C -->
       <section class="section-divider">
-        <h1>Block C: Interceptors &amp; Decorators</h1>
+        <h1>Interceptors &amp; Decorators</h1>
       </section>
 
-      <!-- 21. Interceptors -->
-      <section class="slide-dark">
-        <h1>INTERCEPTORS: QUERSCHNITT</h1>
-        <p class="gp-lead" style="margin-top: 0;"><strong>Wozu?</strong> Technische Querschnittsfunktionen (<code>@Transactional</code>, Logging, Metriken) einmalig kapseln statt Copy-Paste.</p>
+      <!-- 21a. Was ist ein Interceptor? -->
+      <section class="slide-light">
+        <h1>WAS IST EIN INTERCEPTOR?</h1>
         <div class="cols-2">
           <div>
-            <pre class="gepardec-code">@Interceptor @Priority(1000)
-@Logged
-public class LogInterceptor {
-  @AroundInvoke
-  public Object log(InvocationContext ctx)
-      throws Exception {
-    return ctx.proceed();
-  }
-}</pre>
+            <ul class="gepardec-list">
+              <li><strong>Prinzip:</strong> Fängt Methodenaufrufe ab, läuft <em>davor</em> und <em>danach</em> und leitet erst bei Bedarf an die Zielmethode weiter</li>
+              <li><strong>Zweck:</strong> Kapselt technische Aufgaben (Logging, Transaktionen, Security, Metriken) zentral statt per Copy-Paste</li>
+              <li><strong>Entkoppelt:</strong> Kennt die Fachlichkeit der aufgerufenen Bean <em>nicht</em> – wird einfach per Annotation aktiviert</li>
+            </ul>
           </div>
           <div style="font-style: normal; font-size: 23px; line-height: 1.3;">
-            <div style="border: 3px solid #FFC800; background: #1a1a1a; padding: 12px 16px;">
-              <strong style="color: #FFC800;">@Logged (@Priority 1000)</strong> &nbsp;—&nbsp; 1. Timer Start
-              <div style="border: 3px solid #888; background: #262626; padding: 12px 16px; margin: 10px 0;">
-                <strong style="color: #fff;">@Transactional (@Priority 2000)</strong> &nbsp;—&nbsp; 2. TX Start
+            <div style="border: 3px solid #2b2b2b; background: #f2f2f2; color: #2b2b2b; padding: 12px 16px;">
+              <strong>@Logged (@Priority 1000)</strong> &nbsp;—&nbsp; 1. Timer Start
+              <div style="border: 3px solid #FFC800; background: #fff8dc; padding: 12px 16px; margin: 10px 0;">
+                <strong>@Transactional (@Priority 2000)</strong> &nbsp;—&nbsp; 2. TX Start
                 <div style="background: #FFC800; color: #000; padding: 12px 16px; margin: 10px 0; font-weight: 700; text-align: center;">
                   3. Bean-Methode (via ctx.proceed())
                 </div>
@@ -468,16 +809,55 @@ public class LogInterceptor {
             </div>
           </div>
         </div>
-        <p class="gp-lead" style="margin-top: 12px;">Binding-Annotation wie <code>@Qualifier</code>, nur mit <code>@InterceptorBinding</code> und <code>@Target({METHOD, TYPE})</code>.</p>
+        <aside class="notes">
+          <ul>
+            <li>Analogie: Wie ein Sicherheits-Checkpoint oder Filter vor einer Methode – jeder Aufruf läuft zuerst durch den Interceptor.</li>
+            <li>Auf die Zwiebelschale verweisen: Niedrigere @Priority-Werte umschließen höhere (Priority 1000 startet zuerst und endet zuletzt).</li>
+            <li>Wichtigste Abgrenzung: Rein technisch und generisch; die Zielklasse weiß nichts vom Interceptor.</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- 21b. Interceptors: Code & Binding -->
+      <section class="slide-dark">
+        <h1>INTERCEPTORS: CODE &amp; BINDING</h1>
+        <div class="cols-2">
+          <div>
+            <h2>// 1. Binding-Annotation</h2>
+            <pre class="gepardec-code"><code class="language-java" data-trim>@InterceptorBinding
+@Retention(RUNTIME)
+@Target({METHOD, TYPE})
+public @interface Logged {}</code></pre>
+          </div>
+          <div>
+            <h2>// 2. Interceptor</h2>
+            <pre class="gepardec-code"><code class="language-java" data-trim>@Interceptor @Priority(1000)
+@Logged
+public class LogInterceptor {
+  @AroundInvoke
+  public Object log(InvocationContext ctx)
+      throws Exception {
+    return ctx.proceed();
+  }
+}</code></pre>
+          </div>
+        </div>
+        <p class="gp-lead" style="margin-top: 16px;">Verknüpfung über eigene Annotation: sowohl auf den Interceptor als auch auf die Zielmethode/-klasse setzen.</p>
+        <aside class="notes">
+          <ul>
+            <li>Mit ctx.proceed() wird der Aufruf an den nächsten Interceptor oder die Zielmethode weitergereicht.</li>
+            <li>Reihenfolge kann global per @Priority oder pro Bean-Archiv in der beans.xml gesteuert werden.</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- 22. Decorators -->
       <section class="slide-light">
         <h1>DECORATORS: FACHLICH ERWEITERN</h1>
-        <p class="gp-lead" style="margin-top: 0;"><strong>Wozu?</strong> Bestehende Fachlogik (z. B. Rabatt-Berechnung, Validierung) um ein Interface legen, ohne die Originalklasse zu ändern.</p>
+        <p class="gp-lead" style="margin-top: 0;"><strong>Fachliche Spezialisierung eines Interceptors</strong><br>Implementiert dasselbe Interface wie die Bean und erweitert bestehende Fachlogik, ohne die Originalklasse zu ändern.</p>
         <div class="cols-2">
           <div>
-            <pre class="gepardec-code">@Decorator @Priority(2000)
+            <pre class="gepardec-code"><code class="language-java" data-trim>@Decorator @Priority(2000)
 public abstract class ServiceDecorator
     implements MyService {
   @Inject @Delegate
@@ -487,7 +867,7 @@ public abstract class ServiceDecorator
   public String work() {
     return "[Decorated] " + delegate.work();
   }
-}</pre>
+}</code></pre>
           </div>
           <div style="font-style: normal; font-size: 23px; line-height: 1.3;">
             <div style="border: 3px solid #2b2b2b; background: #f2f2f2; color: #2b2b2b; padding: 12px 16px;">
@@ -503,42 +883,179 @@ public abstract class ServiceDecorator
             </div>
           </div>
         </div>
+        <aside class="notes">
+          <ul>
+            <li>Pflicht-Regel: Jeder Decorator muss genau einen <code>@Inject @Delegate</code>-Punkt haben (Verweis auf das dekorierte Bean bzw. den nächsten Decorator in der Kette – sonst Startfehler).</li>
+            <li>Abgrenzung zu Interceptors: Decorators kennen das fachliche Interface (via @Delegate) und können Parameter/Rückgabewerte gezielt fachlich verändern.</li>
+            <li>Ausführungsreihenfolge: Immer erst alle Interceptors, danach die Decorators, dann erst die eigentliche Bean-Methode.</li>
+          </ul>
+        </aside>
       </section>
 
-      <!-- 23. Übung Block C -->
+      <!-- Übung 6: Interceptors -->
       <section class="slide-dark">
-        <h1>HANDS-ON // ÜBUNG 6 &amp; 7</h1>
-        <div class="exercise-box">
-          <h2>6. Interceptors (<code>...basic.interceptors</code>)</h2>
-          <p><strong>UI:</strong> <code>/api/basic/interceptors</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>InterceptorsTest</code></p>
-          <p>Interceptors via <code>@Priority</code> &amp; <code>beans.xml</code> aktivieren; eigenes <code>@InterceptorBinding</code> bauen.</p>
+        <h1>ÜBUNG 6: INTERCEPTORS</h1>
+        <p class="exercise-meta"><strong>Package:</strong> <code>at.gepardec.training.cdi.basic.interceptors</code></p>
+        <div class="cols-2">
+          <div class="path-card">
+            <h2>// Unit-Test</h2>
+            <p><code>InterceptorsTest</code></p>
+          </div>
+          <div class="path-card">
+            <h2>// Web-UI (WildFly)</h2>
+            <p><a href="http://localhost:8080/cditraining/api/basic/interceptors" target="_blank">/api/basic/interceptors</a></p>
+          </div>
         </div>
-        <div class="exercise-box">
-          <h2>7. Decorators (<code>...basic.decorators</code>)</h2>
-          <p><strong>UI:</strong> <code>/api/basic/decorators</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>DecoratorsTest</code></p>
-          <p><code>ServiceDecorator</code> mit <code>@Decorator</code> und <code>@Priority</code> aktivieren.</p>
+        <ul class="gepardec-list" style="margin-top: 24px;">
+          <li>Interceptors via <code>@Priority</code> und <code>beans.xml</code> aktivieren &amp; sortieren</li>
+          <li>Eigenes <code>@InterceptorBinding</code> mit Attributen bauen und auf <code>InterceptorsController</code> anwenden</li>
+        </ul>
+        <aside class="notes">
+          <strong>Lösung Übung 6 (Interceptors):</strong>
+          <ul>
+            <li><strong>1. @Priority:</strong> <code>FirstInterceptor</code> (<code>@Priority(1)</code>) und <code>SecondInterceptor</code> (<code>@Priority(2)</code>) annotieren.</li>
+            <li><strong>2. beans.xml:</strong> Beide Klassen im <code>&lt;interceptors&gt;</code>-Block registrieren.</li>
+            <li><strong>3. Binding:</strong> Neue Annotation <code>@BoundIntercept(String value())</code> anlegen; zwei Interceptors (<code>MyBindingInterceptor</code> mit <code>@BoundIntercept("this")</code>, <code>MyOtherBindingInterceptor</code> mit <code>@BoundIntercept("another")</code>, jeweils <code>@Priority(1)</code>) bauen und auf <code>InterceptorsController</code> anwenden.</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- Übung 7: Decorators -->
+      <section class="slide-light">
+        <h1>ÜBUNG 7: DECORATORS</h1>
+        <p class="exercise-meta"><strong>Package:</strong> <code>at.gepardec.training.cdi.basic.decorators</code></p>
+        <div class="cols-2">
+          <div class="path-card">
+            <h2>// Unit-Test</h2>
+            <p><code>DecoratorsTest</code></p>
+          </div>
+          <div class="path-card">
+            <h2>// Web-UI (WildFly)</h2>
+            <p><a href="http://localhost:8080/cditraining/api/basic/decorators" target="_blank">/api/basic/decorators</a></p>
+          </div>
         </div>
+        <ul class="gepardec-list" style="margin-top: 24px;">
+          <li><code>ServiceDecorator</code> mit <code>@Decorator</code> und <code>@Priority</code> aktivieren</li>
+          <li>Ausführungsreihenfolge im Server-Log (bzw. <code>DecoratorsTest</code>) prüfen</li>
+        </ul>
+        <aside class="notes">
+          <strong>Lösung Übung 7 (Decorators):</strong>
+          <ul>
+            <li>An <code>ServiceDecorator</code> einfach <code>@Decorator</code> und <code>@Priority(1)</code> ergänzen.</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- 24. Zwischenfolie Block D -->
       <section class="section-divider-ascii">
-        <h1>Block D: Events</h1>
+        <h1>Events</h1>
       </section>
 
-      <!-- 25. Events: Code & Architektur -->
+      <!-- 25a. Was sind Events? (Natur, Sync/Async, Vorteile & Gefahren) -->
       <section class="slide-light">
-        <h1>EVENTS: SYNCHRON VS. ASYNCHRON</h1>
-        <p class="gp-lead" style="margin-top: 0;"><strong>Wozu?</strong> Entkoppelte Reaktionen – z. B. Bestellung abgeschlossen → Mail, Lager &amp; Audit-Log reagieren unabhängig.</p>
+        <h1>WAS SIND EVENTS?</h1>
+        <ul class="gepardec-list">
+          <li><strong>Publish/Subscribe:</strong> Ein Sender meldet ein Ereignis (<em>„Bestellung abgeschlossen“</em>) – Client(s) reagieren darauf</li>
+          <li><strong>Synchron vs. Asynchron:</strong> <em>Synchron</em> läuft sofort im selben Thread; <em>Asynchron</em> entkoppelt auf Worker-Threads</li>
+          <li><strong>Vorteil:</strong> Sender und Empfänger kennen sich nicht – neue Reaktionen lassen sich einfach ergänzen</li>
+          <li><strong>Gefahren:</strong>
+            <ul style="margin-top: 8px;">
+              <li style="font-size: 31px; margin-bottom: 0.2em;">Versteckter Kontrollfluss</li>
+              <li style="font-size: 31px; margin-bottom: 0.2em;">Fehlender Request-Scope bei Async</li>
+              <li style="font-size: 31px; margin-bottom: 0.2em;">Verschluckte Fehler (Async)</li>
+              <li style="font-size: 31px; margin-bottom: 0.2em;">Unklare Transaktions-Grenzen</li>
+              <li style="font-size: 31px; margin-bottom: 0.2em;">Endlos-Kaskaden</li>
+            </ul>
+          </li>
+        </ul>
+        <aside class="notes">
+          <ul>
+            <li>Analogie: Wie ein Schwarzes Brett oder Newsletter – der Sender ruft etwas in den Raum, ohne zu wissen, wer zuhört.</li>
+            <li>1. Kontrollfluss: Man sieht im Code des Senders nicht mehr, was alles ausgelöst wird (schwer zu debuggen).</li>
+            <li>2. Scopes: Asynchrone Observer laufen im Worker-Thread ohne Request-/Session-Scope (nur @ApplicationScoped / @Dependent).</li>
+            <li>3. Fehler: Bei fireAsync() landen Exceptions in der CompletionStage – wenn niemand .exceptionally() prüft, gehen sie still unter.</li>
+            <li>4. Transaktionen: Läuft der Observer in derselben TX (synchron) oder erst nach Commit (@Observes(during = TransactionPhase.AFTER_SUCCESS))?</li>
+            <li>5. Kaskaden: Observer A feuert Event B, das Event A auslöst -> Endlosschleife!</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- 25b. Events: Architektur & Grundprinzip -->
+      <section class="slide-dark">
+        <h1>EVENTS: ARCHITEKTUR &amp; EVENT-BUS</h1>
         <div class="cols-2">
           <div>
-            <pre class="gepardec-code">@Inject private Event&lt;MyEvent&gt; event;
+            <h2>// Synchron</h2>
+            <svg viewBox="0 0 760 340" width="100%" style="max-height: 360px; font-family: Barlow, sans-serif;">
+              <defs>
+                <marker id="arrow-gold1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+                  <path d="M0,0 L8,3 L0,6 Z" fill="#FFC800"/>
+                </marker>
+              </defs>
+              <rect x="30" y="40" width="240" height="80" fill="#2B2B2B" stroke="#FFC800" stroke-width="3"/>
+              <text x="150" y="88" fill="#FFFFFF" font-size="25" font-weight="700" text-anchor="middle">Publisher</text>
+              <rect x="490" y="20" width="240" height="80" fill="#1E1E1E" stroke="#666666" stroke-width="2"/>
+              <rect x="470" y="34" width="240" height="80" fill="#232323" stroke="#888888" stroke-width="2"/>
+              <rect x="450" y="48" width="240" height="80" fill="#2B2B2B" stroke="#FFC800" stroke-width="3"/>
+              <text x="570" y="96" fill="#FFFFFF" font-size="25" font-weight="700" text-anchor="middle">Subscriber</text>
+              <text x="570" y="16" fill="#FFC800" font-size="20" font-weight="600" text-anchor="middle">geordnet · gleicher Thread</text>
+              <rect x="30" y="240" width="660" height="72" fill="#FFC800"/>
+              <text x="360" y="285" fill="#000000" font-size="27" font-weight="700" text-anchor="middle">CDI EventBus</text>
+              <line x1="150" y1="120" x2="150" y2="232" stroke="#FFC800" stroke-width="4" marker-end="url(#arrow-gold1)"/>
+              <text x="165" y="185" fill="#FFFFFF" font-size="21">fire(event)</text>
+              <line x1="570" y1="240" x2="570" y2="136" stroke="#FFC800" stroke-width="4" marker-end="url(#arrow-gold1)"/>
+              <text x="585" y="185" fill="#FFFFFF" font-size="21">@Observes</text>
+            </svg>
+          </div>
+          <div>
+            <h2>// Asynchron</h2>
+            <svg viewBox="0 0 760 340" width="100%" style="max-height: 360px; font-family: Barlow, sans-serif;">
+              <defs>
+                <marker id="arrow-white1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+                  <path d="M0,0 L8,3 L0,6 Z" fill="#FFFFFF"/>
+                </marker>
+              </defs>
+              <rect x="30" y="40" width="240" height="80" fill="#2B2B2B" stroke="#FFFFFF" stroke-width="3"/>
+              <text x="150" y="88" fill="#FFFFFF" font-size="25" font-weight="700" text-anchor="middle">Publisher</text>
+              <rect x="490" y="20" width="240" height="80" fill="#1E1E1E" stroke="#666666" stroke-width="2"/>
+              <rect x="470" y="34" width="240" height="80" fill="#232323" stroke="#888888" stroke-width="2"/>
+              <rect x="450" y="48" width="240" height="80" fill="#2B2B2B" stroke="#FFFFFF" stroke-width="3"/>
+              <text x="570" y="96" fill="#FFFFFF" font-size="25" font-weight="700" text-anchor="middle">Subscriber</text>
+              <text x="570" y="16" fill="#FFC800" font-size="20" font-weight="600" text-anchor="middle">parallel · Worker-Threads</text>
+              <rect x="30" y="240" width="660" height="72" fill="#2B2B2B" stroke="#FFC800" stroke-width="3"/>
+              <text x="360" y="285" fill="#FFC800" font-size="27" font-weight="700" text-anchor="middle">CDI EventBus (Async)</text>
+              <line x1="150" y1="120" x2="150" y2="232" stroke="#FFFFFF" stroke-width="4" marker-end="url(#arrow-white1)"/>
+              <text x="165" y="185" fill="#FFFFFF" font-size="21">fireAsync(event)</text>
+              <line x1="570" y1="240" x2="570" y2="136" stroke="#FFFFFF" stroke-width="4" marker-end="url(#arrow-white1)"/>
+              <text x="585" y="185" fill="#FFFFFF" font-size="21">@ObservesAsync</text>
+            </svg>
+          </div>
+        </div>
+        <ul class="gepardec-list" style="margin-top: 16px;">
+          <li><strong>Publish/Subscribe:</strong> Ein Sender feuert ein typsicheres Java-Objekt (POJO) an den <strong>CDI EventBus</strong> – ohne seine Empfänger zu kennen</li>
+          <li><strong>Polymorphie &amp; Steuerung:</strong> Observer reagieren auch auf Interfaces/Supertypen</li>
+        </ul>
+        <aside class="notes">
+          <ul>
+            <li>Der CDI EventBus liegt komplett im Container – wir müssen keine Queue oder Bus-Instanz selbst verwalten.</li>
+            <li>Hinweis zu Reception.IF_EXISTS: Der Observer wird nur benachrichtigt, wenn bereits eine Instanz der Bean im aktiven Kontext existiert (sonst wird sie für das Event nicht extra erzeugt).</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- 26. Events: Synchron vs. Asynchron -->
+      <section class="slide-light">
+        <h1>EVENTS: CODE & VERHALTEN</h1>
+        <div class="cols-2">
+          <div>
+            <pre class="gepardec-code"><code class="language-java" data-trim>@Inject private Event&lt;MyEvent&gt; event;
 
 event.fire(new MyEvent());      // Synchron
 event.fireAsync(new MyEvent()); // Asynchron
 
 void onSync(@Observes(notifyObserver =
     Reception.IF_EXISTS) MyEvent e) {}
-void onAsync(@ObservesAsync MyEvent e) {}</pre>
+void onAsync(@ObservesAsync MyEvent e) {}</code></pre>
           </div>
           <div style="font-style: normal; font-size: 24px; line-height: 1.35;">
             <div style="border-left: 8px solid #FFC800; background: #fff8dc; padding: 14px 18px; margin-bottom: 14px;">
@@ -554,84 +1071,46 @@ void onAsync(@ObservesAsync MyEvent e) {}</pre>
             </div>
           </div>
         </div>
+        <aside class="notes">
+          <ul>
+            <li>Events entkoppeln Sender und Empfänger vollständig – der OrderService muss keinen der Observer kennen.</li>
+            <li>Synchron: gleicher Thread, gleicher Request-Scope, Reihenfolge per @Priority steuerbar, Exceptions brechen den Aufrufer ab.</li>
+            <li>Asynchron: Worker-Thread, kein Request-Scope aktiv (Observer nur @ApplicationScoped oder @Dependent), Fehler landen in der CompletionStage.</li>
+            <li>Reception.IF_EXISTS: Der Observer wird nur benachrichtigt, wenn im aktiven Kontext bereits eine Instanz dieser Bean existiert – sonst wird für das Event keine neue Instanz erzeugt.</li>
+          </ul>
+        </aside>
       </section>
 
-      <!-- 26. Events: Architektur-Grafiken als Gepardec-SVGs -->
+      <!-- Übung 8: Events -->
       <section class="slide-dark">
-        <h1>EVENTS: ARCHITEKTUR &amp; EVENT-BUS</h1>
+        <h1>ÜBUNG 8: EVENTS</h1>
+        <p class="exercise-meta"><strong>Package:</strong> <code>at.gepardec.training.cdi.basic.events</code></p>
         <div class="cols-2">
-          <div>
-            <h2>// Synchron</h2>
-            <svg viewBox="0 0 760 360" width="100%" style="max-height: 390px; font-family: Barlow, sans-serif;">
-              <defs>
-                <marker id="arrow-gold" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
-                  <path d="M0,0 L8,3 L0,6 Z" fill="#FFC800"/>
-                </marker>
-              </defs>
-              <!-- Publisher -->
-              <rect x="30" y="40" width="240" height="84" fill="#2B2B2B" stroke="#FFC800" stroke-width="3"/>
-              <text x="150" y="90" fill="#FFFFFF" font-size="26" font-weight="700" text-anchor="middle">Publisher</text>
-              <!-- Subscriber Stack -->
-              <rect x="490" y="20" width="240" height="84" fill="#1E1E1E" stroke="#666666" stroke-width="2"/>
-              <rect x="470" y="34" width="240" height="84" fill="#232323" stroke="#888888" stroke-width="2"/>
-              <rect x="450" y="48" width="240" height="84" fill="#2B2B2B" stroke="#FFC800" stroke-width="3"/>
-              <text x="570" y="98" fill="#FFFFFF" font-size="26" font-weight="700" text-anchor="middle">Subscriber</text>
-              <text x="570" y="16" fill="#FFC800" font-size="20" font-weight="600" text-anchor="middle">geordnet · gleicher Thread</text>
-              <!-- EventBus -->
-              <rect x="30" y="250" width="660" height="76" fill="#FFC800"/>
-              <text x="360" y="297" fill="#000000" font-size="28" font-weight="700" text-anchor="middle">CDI EventBus</text>
-              <!-- Arrows -->
-              <line x1="150" y1="124" x2="150" y2="242" stroke="#FFC800" stroke-width="4" marker-end="url(#arrow-gold)"/>
-              <text x="165" y="192" fill="#FFFFFF" font-size="21">fire(event)</text>
-              <line x1="570" y1="250" x2="570" y2="140" stroke="#FFC800" stroke-width="4" marker-end="url(#arrow-gold)"/>
-              <text x="585" y="192" fill="#FFFFFF" font-size="21">@Observes</text>
-            </svg>
+          <div class="path-card">
+            <h2>// Unit-Test</h2>
+            <p><code>EventsTest</code></p>
           </div>
-          <div>
-            <h2>// Asynchron</h2>
-            <svg viewBox="0 0 760 360" width="100%" style="max-height: 390px; font-family: Barlow, sans-serif;">
-              <defs>
-                <marker id="arrow-white" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
-                  <path d="M0,0 L8,3 L0,6 Z" fill="#FFFFFF"/>
-                </marker>
-              </defs>
-              <!-- Publisher -->
-              <rect x="30" y="40" width="240" height="84" fill="#2B2B2B" stroke="#FFFFFF" stroke-width="3"/>
-              <text x="150" y="90" fill="#FFFFFF" font-size="26" font-weight="700" text-anchor="middle">Publisher</text>
-              <!-- Subscriber Stack -->
-              <rect x="490" y="20" width="240" height="84" fill="#1E1E1E" stroke="#666666" stroke-width="2"/>
-              <rect x="470" y="34" width="240" height="84" fill="#232323" stroke="#888888" stroke-width="2"/>
-              <rect x="450" y="48" width="240" height="84" fill="#2B2B2B" stroke="#FFFFFF" stroke-width="3"/>
-              <text x="570" y="98" fill="#FFFFFF" font-size="26" font-weight="700" text-anchor="middle">Subscriber</text>
-              <text x="570" y="16" fill="#FFC800" font-size="20" font-weight="600" text-anchor="middle">parallel · Worker-Threads</text>
-              <!-- EventBus -->
-              <rect x="30" y="250" width="660" height="76" fill="#2B2B2B" stroke="#FFC800" stroke-width="3"/>
-              <text x="360" y="297" fill="#FFC800" font-size="28" font-weight="700" text-anchor="middle">CDI EventBus (Async)</text>
-              <!-- Arrows -->
-              <line x1="150" y1="124" x2="150" y2="242" stroke="#FFFFFF" stroke-width="4" marker-end="url(#arrow-white)"/>
-              <text x="165" y="192" fill="#FFFFFF" font-size="21">fireAsync(event)</text>
-              <line x1="570" y1="250" x2="570" y2="140" stroke="#FFFFFF" stroke-width="4" marker-end="url(#arrow-white)"/>
-              <text x="585" y="192" fill="#FFFFFF" font-size="21">@ObservesAsync</text>
-            </svg>
+          <div class="path-card">
+            <h2>// Web-UI (WildFly)</h2>
+            <p><a href="http://localhost:8080/cditraining/api/basic/events" target="_blank">/api/basic/events</a></p>
           </div>
         </div>
-        <ul class="gepardec-list" style="margin-top: 20px;">
-          <li>Publisher und Subscriber sind über den internen <strong>CDI EventBus</strong> vollständig entkoppelt</li>
+        <ul class="gepardec-list" style="margin-top: 24px;">
+          <li>Synchrone &amp; asynchrone Events in <code>EventsController</code> feuern und in <code>EventObserver</code> beobachten</li>
+          <li><code>Reception.IF_EXISTS</code> analysieren und polymorphe Event-Typen (<code>EventData</code>) umsetzen</li>
         </ul>
-      </section>
-
-      <!-- 27. Übung Block D -->
-      <section class="slide-light">
-        <h1>HANDS-ON // ÜBUNG 8</h1>
-        <div class="exercise-box">
-          <h2>8. Events (<code>at.gepardec.training.cdi.basic.events</code>)</h2>
-          <p><strong>UI:</strong> <code>/api/basic/events</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>EventsTest</code></p>
-          <p>Synchrone &amp; asynchrone Events feuern, <code>Reception.IF_EXISTS</code> analysieren und polymorphe Event-Typen (<code>EventData</code>) beobachten.</p>
-        </div>
+        <aside class="notes">
+          <strong>Lösung Übung 8 (Events):</strong>
+          <ul>
+            <li><strong>1. Synchron:</strong> In <code>EventObserver</code> <code>observe(@Observes String messageEvent)</code> ergänzen; in <code>EventsController</code> <code>@Inject Event&lt;String&gt; textEvent;</code> injizieren und in <code>get()</code> via <code>textEvent.fire("Hello")</code> feuern.</li>
+            <li><strong>2. Asynchron:</strong> In <code>EventObserver</code> <code>(notifyObserver = Reception.IF_EXISTS)</code> von <code>@ObservesAsync</code> entfernen (sonst nur Lieferung an bereits existierende Beans); in <code>EventsController</code> <code>textEvent.fireAsync("Hello")</code> aufrufen.</li>
+            <li><strong>3. Event Types:</strong> <code>EventDataOne</code> &amp; <code>EventDataTwo</code> (implementieren <code>EventData</code>) erstellen, in <code>EventsController</code> via <code>@Inject Event&lt;EventData&gt; dataEvent;</code> beide feuern und in <code>EventObserver</code> mit <code>@Observes EventData</code> beobachten.</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- 28. Assoziation (Nichts mehr Neues!) -->
-      <section class="slide-dark">
+      <section class="slide-light">
         <h1>ZUSAMMENFASSUNG // 8 BAUSTEINE</h1>
         <table class="gp-table" style="font-size: 25px;">
           <thead>
@@ -648,11 +1127,20 @@ void onAsync(@ObservesAsync MyEvent e) {}</pre>
             <tr><td><strong>Events</strong></td><td>Entkoppelte Kommunikation (synchron &amp; asynchron)</td></tr>
           </tbody>
         </table>
+        <aside class="notes">
+          <ul>
+            <li>Kurzer Rückblick ohne neue Inhalte: Welches Problem löst welcher der 8 Bausteine?</li>
+            <li>Ausblick auf Teil 2 (Nachmittag): Wie kombinieren wir diese Bausteine bei Threads, Laufzeit-Switches und Custom Scopes?</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- 26. Abschluss -->
       <section class="closing-slide">
-        <h1>PAUSE &amp; WEITER MIT TEIL 2</h1>
+        <div style="display: flex; flex-direction: column; justify-content: center; padding: 100px 80px;">
+          <h1 style="color: #FFC800; font-size: 92px; line-height: 1.08; margin-bottom: 32px;">YOU SURVIVED THE PROXY APOCALYPSE</h1>
+          <p style="color: #FFFFFF; font-size: 40px; line-height: 1.35; margin: 0;">Kurze Kampfpause &ndash; gleich wartet Level 2: CDI Advanced.</p>
+        </div>
         <div class="right-logo">
           <img src="./assets/Logos/gepardec-claim-positiv.svg" alt="Gepardec Logo">
         </div>
@@ -661,6 +1149,8 @@ void onAsync(@ObservesAsync MyEvent e) {}</pre>
     </div>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
   <script>
     Reveal.initialize({
       width: 1920,
@@ -668,7 +1158,8 @@ void onAsync(@ObservesAsync MyEvent e) {}</pre>
       margin: 0,
       center: false,
       hash: true,
-      slideNumber: false
+      slideNumber: false,
+      plugins: [ RevealHighlight, RevealNotes ]
     });
   </script>
 </body>

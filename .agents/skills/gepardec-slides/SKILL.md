@@ -64,7 +64,9 @@ Dieser Skill erzeugt HTML-Präsentationen mit **Reveal.js (v5)** exakt im Look &
 - **Logos**: Immer negativ auf dunkel, positiv auf hell. `.closing-slide` benötigt explizit `<img src="./assets/Logos/gepardec-claim-positiv.svg" ...>` im `.right-logo`-Container.
 - **Freiraum unten rechts & Überlauf-Schutz (`1920×1080`, `overflow: hidden`)**: Durch das Logo (`right: 48px; bottom: 36px;`) und die Gepardenflecken im Dark Mode niemals Text bis in die rechte untere Ecke laufen lassen. Jede Folie hat exakt `840px` nutzbare Inhaltshöhe (`1080px - 100px top - 140px bottom`):
   - **Titelfolie (`.title-slide`)**: Haupttitel kurz halten (1–2 Zeilen). Bei längeren Titeln oder Untertiteln `padding-top`, `h1`- und `.subtitle`-Größe gezielt reduzieren, damit `.meta` nicht unten abgeschnitten wird.
-  - **Überschriften (`h1`)**: Auf Inhaltsfolien immer **einzeilig** formulieren (ein Umbruch kostet ca. `120px` Höhe).
+  - **Überschriften (`h1`)**: Auf Inhaltsfolien immer **einzeilig** formulieren (ein Umbruch kostet ca. `120px` Höhe). Bei technischen/dichten Folien `h1` lokal auf `80–84px` (`margin-bottom: 24–28px`) und `.section-divider h1` auf `112–120px` reduzieren, damit Titel sicher nicht umbrechen.
+  - **Dichte Trainings-/Code-Folien**: Bei Kombinationen aus Code, Diagrammen und Listen `ul.gepardec-list li` (`34–38px`, in `.cols-2` `31px`), `pre.gepardec-code` (`22–23px`, Padding `16–18px 22–24px`) und `.gp-lead` (`30–34px`) kompakt halten.
+  - **Inline-`<code>` & Diagramme**: Für Inline-`<code>` im Dark/Light-Mode die eingebauten Kontrast-Styles nutzen; für Architektur-/Ablaufgrafiken bevorzugt kontrastreiche **Inline-SVGs** in Gepardec-Farben (`#000000`, `#2B2B2B`, `#FFC800`, `#FFFFFF`) statt grauer PNGs verwenden.
   - **Tabellen (`.gp-table`)**: Maximal 3–4 Zeilen pro Folie; bei mehrzeiligen Zellen Schriftgröße (`26–28px`) und Zell-Padding (`18px 26px`) kompakt halten.
   - **2×2-Karten (`.feature-grid.cols-2`)**: Bei 4 Karten `min-height` reduzieren (ca. `230px`), da zwei Reihen à `320px` sonst die Folienhöhe sprengen.
   - Maximal 5–7 Bulletpoints pro Folie.

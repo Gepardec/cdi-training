@@ -6,6 +6,7 @@
   <title>CDI 4.0 Advanced – Gepardec Training</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
   <link rel="stylesheet" href="./gepardec.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css">
   <style>
     /* Overflow-Schutz für 1920x1080 (840px nutzbare Höhe) */
     .reveal .slides section.slide-light h1,
@@ -66,16 +67,30 @@
       font-style: normal;
       margin-bottom: 14px;
     }
-    .slide-dark code:not(.gp-hl) {
+    .slide-dark :not(pre) > code:not(.gp-hl) {
       color: #FFC800;
       background: rgba(255, 200, 0, 0.12);
       padding: 2px 7px;
     }
-    .slide-light code:not(.gp-hl) {
+    .slide-light :not(pre) > code:not(.gp-hl) {
       color: #2b2b2b;
       background: rgba(0, 0, 0, 0.07);
       padding: 2px 7px;
     }
+    .reveal pre.gepardec-code { padding: 0; background: #1E1E1E; border: 1px solid #333; }
+    .reveal pre.gepardec-code code.hljs { padding: 16px 22px; font-family: var(--gepardec-mono); font-size: 22px; line-height: 1.35; background: #1E1E1E; }
+    .reveal .slide-light pre.gepardec-code { background: #FAFAFA; border: 1px solid #DCDCDC; }
+    .reveal .slide-light pre.gepardec-code code.hljs { background: #FAFAFA; color: #2B2B2B; }
+    .reveal .slide-light .hljs-keyword,
+    .reveal .slide-light .hljs-selector-tag { color: #0033B3; font-weight: 600; }
+    .reveal .slide-light .hljs-meta { color: #8A6D00; font-weight: 600; }
+    .reveal .slide-light .hljs-string { color: #067D17; }
+    .reveal .slide-light .hljs-comment { color: #8C8C8C; font-style: italic; }
+    .reveal .slide-light .hljs-title,
+    .reveal .slide-light .hljs-type,
+    .reveal .slide-light .hljs-built_in { color: #00627A; }
+    .reveal .slide-light .hljs-number,
+    .reveal .slide-light .hljs-literal { color: #1750EB; }
   </style>
 </head>
 <body>
@@ -99,6 +114,12 @@
           <tr><td class="num">// 4</td><td>Block C: Instance&lt;T&gt;, Lookup Factory &amp; Registrar</td></tr>
           <tr><td class="num">// 5</td><td>Entscheidungsmatrix &amp; Q&amp;A</td></tr>
         </table>
+        <aside class="notes">
+          <ul>
+            <li>Kurzer Überblick über den Nachmittag: 9 praxiserprobte Patterns aus echten Projekten im Format Situation -> Problem -> Lösung.</li>
+            <li>Zu jedem Pattern schauen wir uns danach die laufende Referenz-Implementierung direkt im Code an.</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- 3. Motivation -->
@@ -110,6 +131,12 @@
           <li><strong>Memory Leaks:</strong> Programmatisch erzeugte <code>@Dependent</code>-Beans leben sonst ewig</li>
         </ul>
         <p class="gp-lead">Alle 9 Patterns sind <strong>laufende Referenzen</strong> (Tests bereits grün) – ideal zum Durchsteppen im Debugger oder via Web-UI.</p>
+        <aside class="notes">
+          <ul>
+            <li>Alle 9 Tests sind bereits grün – sie dienen als lebende Dokumentation zum Durchsteppen im Debugger oder Durchklicken in der Web-UI.</li>
+            <li>Fokus liegt auf typischen Stolperfallen: Threads, statische vs. dynamische Auswahl und Memory Leaks.</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- ==================== BLOCK A ==================== -->
@@ -135,6 +162,13 @@
           </div>
         </div>
         <p class="gp-lead"><strong>Modern (MicroProfile / Quarkus):</strong> <code>ManagedExecutor</code> mit <code>ThreadContext.CDI</code> propagiert Kontexte – State-Extraktion bleibt aber thread-sicherer.</p>
+        <aside class="notes">
+          <ul>
+            <li>CDI-Kontexte (wie @RequestScoped) sind per Spec an den aktuellen Thread (ThreadLocal) gebunden.</li>
+            <li>Im ExecutorService oder CompletableFuture.supplyAsync() fehlt dieser Kontext -> ContextNotActiveException.</li>
+            <li>Hinweis zu MicroProfile/Quarkus ManagedExecutor: Propagiert Kontexte, aber @RequestScoped-Beans sind nicht thread-safe und enden mit dem HTTP-Request.</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- 1. Concurrency: Lösung im Training -->
@@ -145,7 +179,7 @@
         </div>
         <div class="cols-2">
           <div>
-            <pre class="gepardec-code">@RequestScoped
+            <pre class="gepardec-code"><code class="language-java" data-trim>@RequestScoped
 public class ContextProducer {
   @Inject HttpServletRequest req;
   private Context context;
@@ -155,7 +189,7 @@ public class ContextProducer {
   }
   @Produces @Dependent
   Context produce() { return context; }
-}</pre>
+}</code></pre>
           </div>
           <div>
             <svg viewBox="0 0 720 340" width="100%" style="max-height: 360px; font-family: Barlow, sans-serif;">
@@ -177,6 +211,12 @@ public class ContextProducer {
             </svg>
           </div>
         </div>
+        <aside class="notes">
+          <ul>
+            <li>Im Repo ist Context mit @Vetoed annotiert (reines POJO, keine eigene CDI-Bean).</li>
+            <li>ContextProducer (@RequestScoped) liest die Request-Daten in @PostConstruct und gibt die Referenz via @Produces @Dependent an Worker-Threads weiter.</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- 2. Startup Event: Konzept -->
@@ -197,6 +237,12 @@ public class ContextProducer {
           </div>
         </div>
         <p class="gp-lead"><strong>CDI 4.0 nativ:</strong> <code>void onStart(@Observes Startup event)</code> (in Quarkus: <code>@Startup</code>).</p>
+        <aside class="notes">
+          <ul>
+            <li>Weil Normal-Scoped-Beans lazy sind, laufen @PostConstruct-Initialisierungen sonst erst beim allerersten User-Request.</li>
+            <li>Seit CDI 4.0 (Jakarta EE 10) braucht man dafür keinen ServletContextListener mehr – @Observes Startup ist Standard.</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- 2. Startup Event: Lösung im Training -->
@@ -205,7 +251,7 @@ public class ContextProducer {
         <div class="repo-bar">
           <strong>Paket:</strong> <code>...advanced.startupevent</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>StartupEventTest</code> &nbsp;|&nbsp; <strong>UI:</strong> <code>/api/advanced/startup-event</code>
         </div>
-        <pre class="gepardec-code">@ApplicationScoped
+        <pre class="gepardec-code"><code class="language-java" data-trim>@ApplicationScoped
 public class StartupObserver {
   private boolean started;
 
@@ -213,11 +259,17 @@ public class StartupObserver {
     started = true;
     log.info("Startup observed by " + getClass().getSimpleName());
   }
-}</pre>
+}</code></pre>
         <ul class="gepardec-list" style="margin-top: 16px;">
           <li>Kein <code>ServletContextListener</code> mehr nötig – der CDI-4.0-Container feuert <code>Startup</code> automatisch</li>
           <li>Funktioniert identisch in WildFly (Jakarta EE 10) und Weld SE (<code>StartupEventTest</code>)</li>
         </ul>
+        <aside class="notes">
+          <ul>
+            <li>StartupObserver (@ApplicationScoped) beobachtet jakarta.enterprise.event.Startup direkt.</li>
+            <li>Läuft identisch in WildFly und im Weld-SE-Test (StartupEventTest) beim Container-Start.</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- 3. Custom Scope: Konzept -->
@@ -238,6 +290,12 @@ public class StartupObserver {
           </div>
         </div>
         <p class="gp-lead"><strong>Quarkus / CDI Lite:</strong> Nutzt <code>BuildCompatibleExtension</code> statt klassischer Portable <code>Extension</code>. Nur nutzen, wenn Standard-Scopes nicht reichen.</p>
+        <aside class="notes">
+          <ul>
+            <li>Custom Scopes sind mächtig, aber wartungsintensiv – immer zuerst prüfen, ob @RequestScoped oder ein Parameter nicht ausreicht.</li>
+            <li>Hinweis auf Quarkus / CDI Lite: Dort gibt es statt Portable Extensions BuildCompatibleExtension (Verarbeitung zur Build-Zeit).</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- 3. Custom Scope: Lösung im Training -->
@@ -272,6 +330,11 @@ public class StartupObserver {
             </svg>
           </div>
         </div>
+        <aside class="notes">
+          <ul>
+            <li>Zusammenspiel der 4 Teile zeigen: Annotation (@ExecutionScoped), Context-Store (ExecutionContextImpl mit ThreadLocal), Interceptor (@WithExecutionScope) und Registrierung (ExecutionContextExtension).</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- ==================== BLOCK B ==================== -->
@@ -308,6 +371,12 @@ public class StartupObserver {
             </tr>
           </tbody>
         </table>
+        <aside class="notes">
+          <ul>
+            <li>Wichtigste Abgrenzung: Bei @Alternative bleibt die Original-Bean über ihren konkreten Typ/Qualifier noch erreichbar.</li>
+            <li>Bei @Specializes wird die Original-Bean komplett ersetzt und deaktiviert – sie darf gar nicht mehr direkt aufgerufen werden.</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- 4. Alternatives: Lösung im Training -->
@@ -316,14 +385,19 @@ public class StartupObserver {
         <div class="repo-bar">
           <strong>Paket:</strong> <code>...advanced.alternatives</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>AlternativesTest</code> &nbsp;|&nbsp; <strong>UI:</strong> <code>/api/advanced/alternatives</code>
         </div>
-        <pre class="gepardec-code">public interface Service { String doSomething(); }
+        <pre class="gepardec-code"><code class="language-java" data-trim>public interface Service { String doSomething(); }
 @ApplicationScoped public class ServiceProd implements Service { ... }
 
 @Alternative @Priority(1) @ApplicationScoped
-public class ServiceDev implements Service { ... } // Gewinnt bei @Inject Service</pre>
+public class ServiceDev implements Service { ... } // Gewinnt bei @Inject Service</code></pre>
         <ul class="gepardec-list" style="margin-top: 16px;">
           <li><code>AlternativesController</code> injiziert <code>Service</code> – <code>ServiceDev</code> überschreibt <code>ServiceProd</code> via <code>@Priority</code></li>
         </ul>
+        <aside class="notes">
+          <ul>
+            <li>Aktivierung hier global über @Priority(1) an ServiceDev; alternativ ginge auch ein Eintrag in beans.xml (dann pro Bean-Archiv).</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- 5. Specializes: Lösung im Training -->
@@ -332,15 +406,21 @@ public class ServiceDev implements Service { ... } // Gewinnt bei @Inject Servic
         <div class="repo-bar">
           <strong>Paket:</strong> <code>...advanced.specializes</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>SpecializesTest</code> &nbsp;|&nbsp; <strong>UI:</strong> <code>/api/advanced/specializes</code>
         </div>
-        <pre class="gepardec-code">@ApplicationScoped
+        <pre class="gepardec-code"><code class="language-java" data-trim>@ApplicationScoped
 public class ServiceOriginal implements Service { ... }
 
 @Specializes @ApplicationScoped
-public class ServiceSpecialized extends ServiceOriginal { ... }</pre>
+public class ServiceSpecialized extends ServiceOriginal { ... }</code></pre>
         <ul class="gepardec-list" style="margin-top: 16px;">
           <li><code>ServiceSpecialized</code> erbt Qualifier &amp; Name von <code>ServiceOriginal</code> und deaktiviert diese komplett</li>
           <li><code>SpecializesController</code> injiziert <code>Service</code> und erhält immer <code>ServiceSpecialized</code></li>
         </ul>
+        <aside class="notes">
+          <ul>
+            <li>ServiceSpecialized erbt von ServiceOriginal und übernimmt automatisch alle Qualifier und den EL-Namen der Elternklasse.</li>
+            <li>Typischer Einsatzfall: Eine Bean aus einer fremden Library vollständig überschreiben.</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- 6. Dynamic Default: Konzept -->
@@ -360,6 +440,12 @@ public class ServiceSpecialized extends ServiceOriginal { ... }</pre>
             <p>Eigene Qualifier je Implementierung + <code>@Produces @Default</code>-Switch.</p>
           </div>
         </div>
+        <aside class="notes">
+          <ul>
+            <li>@Alternative und @Specializes entscheiden zur Deploy-/Build-Zeit – wenn ein Admin-Flag zur Laufzeit umschalten soll, reicht das nicht.</li>
+            <li>Die Kombination aus eigenen Qualifiern je Implementierung und einem @Produces @Default-Switch löst das sauber.</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- 6. Dynamic Default: Lösung im Training -->
@@ -370,7 +456,7 @@ public class ServiceSpecialized extends ServiceOriginal { ... }</pre>
         </div>
         <div class="cols-2">
           <div>
-            <pre class="gepardec-code">@ApplicationScoped
+            <pre class="gepardec-code"><code class="language-java" data-trim>@ApplicationScoped
 public class ServiceProducer {
   @Inject @ServiceOneQualifier Service one;
   @Inject @ServiceTwoQualifier Service two;
@@ -379,7 +465,7 @@ public class ServiceProducer {
   Service createService() {
     return "ServiceOne".equals(type) ? one : two;
   }
-}</pre>
+}</code></pre>
           </div>
           <div>
             <svg viewBox="0 0 720 320" width="100%" style="max-height: 340px; font-family: Barlow, sans-serif;">
@@ -402,6 +488,12 @@ public class ServiceProducer {
             </svg>
           </div>
         </div>
+        <aside class="notes">
+          <ul>
+            <li>Der Controller injiziert einfach @Inject Service (also @Default) und merkt nichts vom Umschalten.</li>
+            <li>ServiceProducer hält @ServiceOneQualifier und @ServiceTwoQualifier und liefert je nach Konfiguration die aktive Bean.</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- ==================== BLOCK C ==================== -->
@@ -415,14 +507,20 @@ public class ServiceProducer {
         <div class="repo-bar">
           <strong>Paket:</strong> <code>...advanced.instance</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>InstanceTest</code> &nbsp;|&nbsp; <strong>UI:</strong> <code>/api/advanced/instance</code>
         </div>
-        <pre class="gepardec-code">@Inject @Any private Instance&lt;BeanParent&gt; instances;
+        <pre class="gepardec-code"><code class="language-java" data-trim>@Inject @Any private Instance&lt;BeanParent&gt; instances;
 
 // Dynamischer Lookup über Subtyp oder AnnotationLiteral:
 Instance&lt;BeanChild&gt; child = instances.select(BeanChild.class);
-Instance&lt;BeanParent&gt; second = instances.select(new SecondLiteral());</pre>
+Instance&lt;BeanParent&gt; second = instances.select(new SecondLiteral());</code></pre>
         <ul class="gepardec-list" style="margin-top: 16px;">
           <li><strong>Wozu?</strong> Programmatische Auswahl aus Klassenhierarchien (<code>BeanParent</code> / <code>BeanChild</code> / <code>SecondBeanChild</code>) zur Laufzeit</li>
         </ul>
+        <aside class="notes">
+          <ul>
+            <li>Instance<T> ist ideal für Plugin-Architekturen oder Klassenhierarchien, wenn erst zur Laufzeit gefiltert werden kann.</li>
+            <li>Wichtig: @Any am Injection-Point nicht vergessen, sonst sucht Instance nur nach @Default-Beans.</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- 8. Lookup Factory: Konzept -->
@@ -442,6 +540,11 @@ Instance&lt;BeanParent&gt; second = instances.select(new SecondLiteral());</pre>
             <p>Zentrale Factory im Ziel-Scope verwaltet und zerstört <code>@Dependent</code>-Instanzen automatisch.</p>
           </div>
         </div>
+        <aside class="notes">
+          <ul>
+            <li>Große CDI-Falle: Wer per Instance.get() eine @Dependent-Bean holt, ist selbst für das Aufräumen verantwortlich – sonst bleibt sie bis zum Ende des Parent-Scopes im Speicher (Memory Leak).</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- 8. Lookup Factory: Lösung im Training -->
@@ -452,7 +555,7 @@ Instance&lt;BeanParent&gt; second = instances.select(new SecondLiteral());</pre>
         </div>
         <div class="cols-2">
           <div>
-            <pre class="gepardec-code">@Dependent
+            <pre class="gepardec-code"><code class="language-java" data-trim>@Dependent
 public class ServiceFactory {
   @Inject @Any Instance&lt;Service&gt; instances;
   List&lt;Service&gt; dependents = new LinkedList&lt;&gt;();
@@ -465,7 +568,7 @@ public class ServiceFactory {
   @PreDestroy void destroy() {
     dependents.forEach(instances::destroy);
   }
-}</pre>
+}</code></pre>
           </div>
           <div>
             <svg viewBox="0 0 720 340" width="100%" style="max-height: 360px; font-family: Barlow, sans-serif;">
@@ -486,6 +589,11 @@ public class ServiceFactory {
             </svg>
           </div>
         </div>
+        <aside class="notes">
+          <ul>
+            <li>ServiceFactory ist selbst @Dependent (lebt also wie der Aufrufer), prüft per BeanManager ob die erzeugte Bean @Dependent ist und ruft im @PreDestroy instance.destroy(...) auf.</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- 9. Registrar: Konzept -->
@@ -505,6 +613,11 @@ public class ServiceFactory {
             <p>Zentrale thread-sichere Registrar-Bean im <code>@ApplicationScoped</code> sammelt Ergebnisse ein.</p>
           </div>
         </div>
+        <aside class="notes">
+          <ul>
+            <li>Asynchrone Events liefern an den Aufrufer keine Ergebnisse zurück – wenn UI oder Monitoring später den Status brauchen, sammelt ihn ein zentraler Registrar ein.</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- 9. Registrar: Lösung im Training -->
@@ -515,7 +628,7 @@ public class ServiceFactory {
         </div>
         <div class="cols-2">
           <div>
-            <pre class="gepardec-code">@ApplicationScoped
+            <pre class="gepardec-code"><code class="language-java" data-trim>@ApplicationScoped
 public class EventResultRegistrar {
   private final Set&lt;String&gt; successEvents =
       Collections.synchronizedSet(new HashSet&lt;&gt;());
@@ -526,7 +639,7 @@ public class EventResultRegistrar {
   synchronized Set&lt;String&gt; successEvents() {
     return new HashSet&lt;&gt;(successEvents);
   }
-}</pre>
+}</code></pre>
           </div>
           <div>
             <svg viewBox="0 0 720 320" width="100%" style="max-height: 340px; font-family: Barlow, sans-serif;">
@@ -545,6 +658,12 @@ public class EventResultRegistrar {
             </svg>
           </div>
         </div>
+        <aside class="notes">
+          <ul>
+            <li>EventResultRegistrar liegt im @ApplicationScoped und wird von mehreren Worker-Threads gleichzeitig beschrieben.</li>
+            <li>Daher ist Thread-Safety Pflicht (Collections.synchronizedSet + synchronized beim Lesen/Leeren).</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- Assoziation: Entscheidungsmatrix (Nichts mehr Neues!) -->
@@ -564,6 +683,12 @@ public class EventResultRegistrar {
             <tr><td><code>@Dependent</code> programmatisch erzeugen</td><td><strong>Lookup Factory</strong> (mit <code>@PreDestroy</code>)</td></tr>
           </tbody>
         </table>
+        <aside class="notes">
+          <ul>
+            <li>Gemeinsam mit dem Publikum durchgehen: Wann nehme ich @Alternative, wann @Specializes, wann Dynamic Default und wann Lookup Factory?</li>
+            <li>Offene Q&A und Feedback-Runde.</li>
+          </ul>
+        </aside>
       </section>
 
       <!-- Abschluss -->
@@ -577,6 +702,8 @@ public class EventResultRegistrar {
     </div>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
   <script>
     Reveal.initialize({
       width: 1920,
@@ -584,7 +711,8 @@ public class EventResultRegistrar {
       margin: 0,
       center: false,
       hash: true,
-      slideNumber: false
+      slideNumber: false,
+      plugins: [ RevealHighlight, RevealNotes ]
     });
   </script>
 </body>

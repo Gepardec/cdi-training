@@ -168,22 +168,23 @@ Simply add `@Decorator` and `@Priority(1)` to `ServiceDecorator`
 
 ### 1. Synchronous Events
 
-- `EventObserver`: add a method consuming the event
+- `EventObserver`: add a method consuming the `String` event
 
 ```java
-void observe(@Observes EventData data) {
-    logger.info("Message received. Message: '{}'", data.message());
+void observe(@Observes String messageEvent) {
+    receivedMessages.add(messageEvent);
+    logger.info("Message received. Message: '{}'", messageEvent);
 }
 ```
 
-- `EventController`
+- `EventsController`
   - Inject the event via `@Inject Event<String> textEvent;`
-  - fire the event in `get()` via `textEvent.fire("Hello")`
+  - fire the event in `get()` via `textEvent.fire("Hello");`
 
 ### 2. Asynchronous Events
 
 - `EventObserver`: remove `(notifyObserver = Reception.IF_EXISTS)` from `@ObservesAsync`-annotation as this causes the event to only be delivered to already existing cdi-beans
-- `EventController`: fire the event in `get()` via `textEvent.fireAsync("Hello")`
+- `EventsController`: fire the event in `get()` via `textEvent.fireAsync("Hello");`
 
 ### 3. Event Types
 

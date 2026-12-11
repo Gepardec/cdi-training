@@ -504,6 +504,25 @@
   color: #F0F0F0;
 }
 
+/* Inline Code Kontrast auf hellen & dunklen Folien */
+.reveal .slides section.slide-dark code:not(.gp-hl) {
+  font-family: var(--gepardec-mono);
+  font-style: normal;
+  color: var(--gepardec-gold);
+  background: rgba(255, 200, 0, 0.12);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+}
+
+.reveal .slides section.slide-light code:not(.gp-hl) {
+  font-family: var(--gepardec-mono);
+  font-style: normal;
+  color: #2B2B2B;
+  background: rgba(0, 0, 0, 0.07);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+}
+
 /* Contact Slide */
 .reveal .slides section.contact-slide {
   padding-left: 640px;
