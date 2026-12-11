@@ -196,11 +196,11 @@ PetClinic clinic = new PetClinic(new AppointmentService(new Database()));</code>
           <div>
             <h2>// Die <code>new</code>-Lawine im Projekt</h2>
             <pre class="gepardec-code"><code class="language-java" data-trim>Database db = new Database(config); // 1x App
-AuditLog log = new AuditLog(db);
-MailClient mail = new MailClient(cfg);
-UserCtx ctx = new UserCtx(req);     // pro Request
+VetSchedule vets = new VetSchedule(db);
+CatTreats treats = new CatTreats();
+DogWhisperer whisperer = new DogWhisperer(treats);
 PetClinic clinic = new PetClinic(
-  new AppointmentService(db, log, mail, ctx));</code></pre>
+  new AppointmentService(db, vets, whisperer));</code></pre>
           </div>
           <div>
             <h2>// Probleme</h2>
@@ -385,19 +385,19 @@ public class PetClinic {
           <div>
             <h2>// Field Injection</h2>
             <pre class="gepardec-code"><code class="language-java" data-trim>@RequestScoped
-public class MyController {
+public class TicketController {
   @Inject
-  private MyService service;
+  private ExcuseService service; // Für späte Tickets
 }</code></pre>
           </div>
           <div>
             <h2>// Constructor Injection</h2>
             <pre class="gepardec-code"><code class="language-java" data-trim>@RequestScoped
-public class MyController {
-  private MyService service;
-  public MyController() {} // Für Proxy
+public class TicketController {
+  private ExcuseService service;
+  public TicketController() {} // Für Proxy
   @Inject
-  public MyController(MyService s) {
+  public TicketController(ExcuseService s) {
     this.service = s;
   }
 }</code></pre>
@@ -575,12 +575,12 @@ public class MyController {
         <div class="cols-2" style="margin-top: 16px;">
           <div>
             <pre class="gepardec-code"><code class="language-java" data-trim>// Falsch: Im Konstruktor ist @Inject noch NULL
-public MyBean() { service.init(); }</code></pre>
+public EspressoMachine() { grinder.grind(); }</code></pre>
           </div>
           <div>
             <pre class="gepardec-code"><code class="language-java" data-trim>// Richtig: Erst nach Injection initialisieren
-@PostConstruct void init() { service.init(); }
-@PreDestroy    void close() { pool.shutdown(); }</code></pre>
+@PostConstruct void heatUp() { grinder.grind(); }
+@PreDestroy    void descaleBeforeShutdown() { pump.off(); }</code></pre>
           </div>
         </div>
         <aside class="notes">
@@ -601,7 +601,9 @@ public MyBean() { service.init(); }</code></pre>
             <pre class="gepardec-code"><code class="language-java" data-trim>public interface Exporter { void export(); }
 
 public class PdfExporter implements Exporter { }
-public class CsvExporter implements Exporter { }</code></pre>
+public class CsvExporter implements Exporter { }
+// Behörden-API
+public class FaxExporter implements Exporter { }</code></pre>
           </div>
           <div>
             <h2>// Eindeutige Auswahl</h2>
@@ -629,21 +631,21 @@ public class CsvExporter implements Exporter { }</code></pre>
             <pre class="gepardec-code"><code class="language-java" data-trim>@Qualifier
 @Retention(RUNTIME)
 @Target({FIELD, TYPE, METHOD, PARAMETER})
-public @interface ShapeType {
-  Type value();
-  enum Type { CIRCLE, RECTANGLE, TRIANGLE }
+public @interface CaffeineLevel {
+  Level value();
+  enum Level { DECAF, ESPRESSO, ROCKET_FUEL }
 }</code></pre>
           </div>
           <div>
             <h2>// 2. Anwenden</h2>
-            <pre class="gepardec-code"><code class="language-java" data-trim>@ShapeType(CIRCLE)
-public class Circle implements Shape {}
+            <pre class="gepardec-code"><code class="language-java" data-trim>@CaffeineLevel(ESPRESSO)
+public class Espresso implements Coffee {}
 
-@ShapeType(RECTANGLE)
-public class Rectangle implements Shape {}
+@CaffeineLevel(ROCKET_FUEL)
+public class RocketFuel implements Coffee {}
 
-@Inject @ShapeType(CIRCLE)
-private Shape shape; // Eindeutig!</code></pre>
+@Inject @CaffeineLevel(ROCKET_FUEL)
+private Coffee coffee; // Eindeutig!</code></pre>
           </div>
         </div>
         <ul class="gepardec-list" style="margin-top: 16px;">
@@ -673,15 +675,15 @@ private Shape shape; // Eindeutig!</code></pre>
           <div>
             <h2>// Beispiel</h2>
             <pre class="gepardec-code"><code class="language-java" data-trim>@ApplicationScoped
-public class ShapeProducer {
+public class CoffeeProducer {
   @Produces @RequestScoped
-  @ShapeType(CIRCLE)
-  public Shape createCircle() {
-    return new Circle(42);
+  @CaffeineLevel(ESPRESSO)
+  public Coffee createEspresso() {
+    return new Espresso(2);
   }
 
-  public void disposeCircle(
-      @Disposes @ShapeType(CIRCLE) Shape s) {
+  public void washCup(
+      @Disposes @CaffeineLevel(ESPRESSO) Coffee c) {
     /* Cleanup */
   }
 }</code></pre>
@@ -858,14 +860,15 @@ public class LogInterceptor {
         <div class="cols-2">
           <div>
             <pre class="gepardec-code"><code class="language-java" data-trim>@Decorator @Priority(2000)
-public abstract class ServiceDecorator
-    implements MyService {
+public abstract class VipDiscountDecorator
+    implements PriceService {
   @Inject @Delegate
-  private MyService delegate;
+  private PriceService delegate;
 
   @Override
-  public String work() {
-    return "[Decorated] " + delegate.work();
+  public double calculatePrice() {
+    // 10% Rabatt, weil der Chef zuschaut
+    return delegate.calculatePrice() * 0.9;
   }
 }</code></pre>
           </div>
@@ -873,11 +876,11 @@ public abstract class ServiceDecorator
             <div style="border: 3px solid #2b2b2b; background: #f2f2f2; color: #2b2b2b; padding: 12px 16px;">
               <strong>Interceptors (z. B. @Logged)</strong> &nbsp;—&nbsp; 1. Technischer Aspekt
               <div style="border: 3px solid #FFC800; background: #fff8dc; padding: 12px 16px; margin: 10px 0;">
-                <strong>@Decorator (ServiceDecorator)</strong> &nbsp;—&nbsp; 2. Fachlich erweitern
+                <strong>@Decorator (VipDiscountDecorator)</strong> &nbsp;—&nbsp; 2. Fachlich erweitern
                 <div style="background: #FFC800; color: #000; padding: 12px 16px; margin: 10px 0; font-weight: 700; text-align: center;">
-                  3. Bean-Methode (via delegate.work())
+                  3. Bean-Methode (via delegate.calculatePrice())
                 </div>
-                4. Ergebnis fachlich anpassen
+                4. Ergebnis fachlich anpassen (* 0.9)
               </div>
               5. Technischer Aspekt (Ende)
             </div>
@@ -955,7 +958,7 @@ public abstract class ServiceDecorator
       <section class="slide-light">
         <h1>WAS SIND EVENTS?</h1>
         <ul class="gepardec-list">
-          <li><strong>Publish/Subscribe:</strong> Ein Sender meldet ein Ereignis (<em>„Bestellung abgeschlossen“</em>) – Client(s) reagieren darauf</li>
+          <li><strong>Publish/Subscribe:</strong> Ein Sender meldet ein Ereignis (<em>„Kaffeemaschine leer“</em>) – Client(s) reagieren darauf</li>
           <li><strong>Synchron vs. Asynchron:</strong> <em>Synchron</em> läuft sofort im selben Thread; <em>Asynchron</em> entkoppelt auf Worker-Threads</li>
           <li><strong>Vorteil:</strong> Sender und Empfänger kennen sich nicht – neue Reaktionen lassen sich einfach ergänzen</li>
           <li><strong>Gefahren:</strong>
@@ -1060,13 +1063,13 @@ void onAsync(@ObservesAsync MyEvent e) {}</code></pre>
           <div style="font-style: normal; font-size: 24px; line-height: 1.35;">
             <div style="border-left: 8px solid #FFC800; background: #fff8dc; padding: 14px 18px; margin-bottom: 14px;">
               <strong>Synchron (1 Thread, blockierend)</strong><br>
-              <code>OrderService</code> &rarr; <strong>1. Mail</strong> &rarr; <strong>2. Lager</strong> &rarr; <strong>3. Audit</strong> &rarr; <em>weiter</em><br>
+              <code>CoffeeMachine</code> &rarr; <strong>1. Slack</strong> &rarr; <strong>2. Order</strong> &rarr; <strong>3. Panik</strong> &rarr; <em>weiter</em><br>
               <span style="font-size: 22px; color: #444;">Gleicher Thread &amp; Request-Scope; Reihenfolge via <code>@Priority</code>.</span>
             </div>
             <div style="border-left: 8px solid #2b2b2b; background: #f2f2f2; padding: 14px 18px;">
               <strong>Asynchron (Worker-Threads, nicht-blockierend)</strong><br>
-              <code>OrderService</code> &rarr; <em>l&auml;uft sofort weiter (<code>CompletionStage</code>)</em><br>
-              &nbsp;&nbsp;&rdsh; Worker: <strong>Mail</strong> | <strong>Lager</strong> | <strong>Audit</strong> <em>(parallel)</em><br>
+              <code>CoffeeMachine</code> &rarr; <em>l&auml;uft sofort weiter (<code>CompletionStage</code>)</em><br>
+              &nbsp;&nbsp;&rdsh; Worker: <strong>Slack</strong> | <strong>Order</strong> | <strong>Panik</strong> <em>(parallel)</em><br>
               <span style="font-size: 22px; color: #444;">Kein Request-Scope &rarr; Observer nur <code>@ApplicationScoped</code> / <code>@Dependent</code>.</span>
             </div>
           </div>
