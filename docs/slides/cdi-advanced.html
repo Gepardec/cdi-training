@@ -91,6 +91,8 @@
     .reveal .slide-light .hljs-built_in { color: #00627A; }
     .reveal .slide-light .hljs-number,
     .reveal .slide-light .hljs-literal { color: #1750EB; }
+    .slide-dark .repo-bar a { color: #FFC800; }
+    .slide-light .repo-bar a { color: #007A87; }
   </style>
 </head>
 <body>
@@ -108,11 +110,11 @@
       <section class="slide-light">
         <h1>AGENDA // TEIL 2: ADVANCED</h1>
         <table class="agenda-table">
-          <tr><td class="num">// 1</td><td>Motivation &amp; Arbeitsweg (Web-UI oder Debugger)</td></tr>
-          <tr><td class="num">// 2</td><td>Block A: Concurrency, Startup Event &amp; Custom Scope</td></tr>
-          <tr><td class="num">// 3</td><td>Block B: Alternatives, Specializes &amp; Dynamic Default</td></tr>
-          <tr><td class="num">// 4</td><td>Block C: Instance&lt;T&gt;, Lookup Factory &amp; Registrar</td></tr>
-          <tr><td class="num">// 5</td><td>Entscheidungsmatrix &amp; Q&amp;A</td></tr>
+          <tr><td class="num">// 1</td><td>Warum reichen Basics nicht?</td></tr>
+          <tr><td class="num">// 2</td><td>Kontext &amp; Lifecycle (Concurrency, Startup Event, Custom Scope)</td></tr>
+          <tr><td class="num">// 3</td><td>Auswahl &amp; Switch (Alternatives, Specializes, Dynamic Default)</td></tr>
+          <tr><td class="num">// 4</td><td>Lookup &amp; Registrar (Instance&lt;T&gt;, Lookup Factory, Registrar)</td></tr>
+          <tr><td class="num">// 5</td><td>Entscheidungsmatrix</td></tr>
         </table>
         <aside class="notes">
           <ul>
@@ -139,9 +141,9 @@
         </aside>
       </section>
 
-      <!-- ==================== BLOCK A ==================== -->
+      <!-- ==================== KONTEXT & LIFECYCLE ==================== -->
       <section class="section-divider">
-        <h1>Block A: Kontext &amp; Lifecycle</h1>
+        <h1>Kontext &amp; Lifecycle</h1>
       </section>
 
       <!-- 1. Concurrency: Konzept -->
@@ -175,7 +177,7 @@
       <section class="slide-dark">
         <h1>1. CONCURRENCY // LÖSUNG IM CODE</h1>
         <div class="repo-bar">
-          <strong>Paket:</strong> <code>...advanced.concurrency</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>ConcurrencyTest</code> &nbsp;|&nbsp; <strong>UI:</strong> <code>/api/advanced/concurrency</code>
+          <strong>Package:</strong> <code>at.gepardec.training.cdi.advanced.concurrency</code> &nbsp;|&nbsp; <strong>Unit-Test:</strong> <code>ConcurrencyTest</code> &nbsp;|&nbsp; <strong>Web-UI (WildFly):</strong> <a href="http://localhost:8080/cditraining/api/advanced/concurrency" target="_blank">/api/advanced/concurrency</a>
         </div>
         <div class="cols-2">
           <div>
@@ -213,8 +215,10 @@ public class ContextProducer {
         </div>
         <aside class="notes">
           <ul>
-            <li>Im Repo ist Context mit @Vetoed annotiert (reines POJO, keine eigene CDI-Bean).</li>
-            <li>ContextProducer (@RequestScoped) liest die Request-Daten in @PostConstruct und gibt die Referenz via @Produces @Dependent an Worker-Threads weiter.</li>
+            <li><strong>Erzeugung:</strong> <code>Context</code> wird im Request-Thread (<code>@PostConstruct</code>) erzeugt und an Worker weitergegeben.</li>
+            <li><strong>Immutable:</strong> Bevorzugen (z. B. Java <code>record</code>) &rarr; automatisch thread-safe für parallele Worker.</li>
+            <li><strong><code>@Produces @Dependent</code>:</strong> Kein Client-Proxy, liefert echte POJO-Referenz (sonst <code>ContextNotActiveException</code> im Worker).</li>
+            <li><strong><code>@Vetoed</code> auf <code>Context</code>:</strong> Verhindert doppelte Bean-Registrierung (<code>AmbiguousResolutionException</code>).</li>
           </ul>
         </aside>
       </section>
@@ -249,7 +253,7 @@ public class ContextProducer {
       <section class="slide-dark">
         <h1>2. STARTUP EVENT // LÖSUNG IM CODE</h1>
         <div class="repo-bar">
-          <strong>Paket:</strong> <code>...advanced.startupevent</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>StartupEventTest</code> &nbsp;|&nbsp; <strong>UI:</strong> <code>/api/advanced/startup-event</code>
+          <strong>Package:</strong> <code>at.gepardec.training.cdi.advanced.startupevent</code> &nbsp;|&nbsp; <strong>Unit-Test:</strong> <code>StartupEventTest</code> &nbsp;|&nbsp; <strong>Web-UI (WildFly):</strong> <a href="http://localhost:8080/cditraining/api/advanced/startup-event" target="_blank">/api/advanced/startup-event</a>
         </div>
         <pre class="gepardec-code"><code class="language-java" data-trim>@ApplicationScoped
 public class StartupObserver {
@@ -302,7 +306,7 @@ public class StartupObserver {
       <section class="slide-dark">
         <h1>3. CUSTOM SCOPE // LÖSUNG IM CODE</h1>
         <div class="repo-bar">
-          <strong>Paket:</strong> <code>...advanced.customscope</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>CustomscopeTest</code> &nbsp;|&nbsp; <strong>UI:</strong> <code>/api/advanced/customscope</code>
+          <strong>Package:</strong> <code>at.gepardec.training.cdi.advanced.customscope</code> &nbsp;|&nbsp; <strong>Unit-Test:</strong> <code>CustomscopeTest</code> &nbsp;|&nbsp; <strong>Web-UI (WildFly):</strong> <a href="http://localhost:8080/cditraining/api/advanced/customscope" target="_blank">/api/advanced/customscope</a>
         </div>
         <div class="cols-2">
           <div>
@@ -337,14 +341,15 @@ public class StartupObserver {
         </aside>
       </section>
 
-      <!-- ==================== BLOCK B ==================== -->
+      <!-- ==================== AUSWAHL & SWITCH ==================== -->
       <section class="section-divider-ascii">
-        <h1>Block B: Auswahl &amp; Switch</h1>
+        <h1>Auswahl &amp; Switch</h1>
       </section>
 
       <!-- 4. Alternatives vs. 5. Specializes: Konzept -->
       <section class="slide-light">
         <h1>4. ALTERNATIVES VS. 5. SPECIALIZES</h1>
+        <p class="gp-lead" style="margin-top: 0; margin-bottom: 14px;"><strong>Wozu?</strong> Eine Bean-Implementierung beim Deployment austauschen, ohne den Aufrufer-Code zu ändern.</p>
         <table class="gp-table" style="font-size: 24px;">
           <thead>
             <tr>
@@ -383,7 +388,7 @@ public class StartupObserver {
       <section class="slide-dark">
         <h1>4. ALTERNATIVES // LÖSUNG IM CODE</h1>
         <div class="repo-bar">
-          <strong>Paket:</strong> <code>...advanced.alternatives</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>AlternativesTest</code> &nbsp;|&nbsp; <strong>UI:</strong> <code>/api/advanced/alternatives</code>
+          <strong>Package:</strong> <code>at.gepardec.training.cdi.advanced.alternatives</code> &nbsp;|&nbsp; <strong>Unit-Test:</strong> <code>AlternativesTest</code> &nbsp;|&nbsp; <strong>Web-UI (WildFly):</strong> <a href="http://localhost:8080/cditraining/api/advanced/alternatives" target="_blank">/api/advanced/alternatives</a>
         </div>
         <pre class="gepardec-code"><code class="language-java" data-trim>public interface Service { String doSomething(); }
 @ApplicationScoped public class ServiceProd implements Service { ... }
@@ -404,7 +409,7 @@ public class ServiceDev implements Service { ... } // Gewinnt bei @Inject Servic
       <section class="slide-light">
         <h1>5. SPECIALIZES // LÖSUNG IM CODE</h1>
         <div class="repo-bar">
-          <strong>Paket:</strong> <code>...advanced.specializes</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>SpecializesTest</code> &nbsp;|&nbsp; <strong>UI:</strong> <code>/api/advanced/specializes</code>
+          <strong>Package:</strong> <code>at.gepardec.training.cdi.advanced.specializes</code> &nbsp;|&nbsp; <strong>Unit-Test:</strong> <code>SpecializesTest</code> &nbsp;|&nbsp; <strong>Web-UI (WildFly):</strong> <a href="http://localhost:8080/cditraining/api/advanced/specializes" target="_blank">/api/advanced/specializes</a>
         </div>
         <pre class="gepardec-code"><code class="language-java" data-trim>@ApplicationScoped
 public class ServiceOriginal implements Service { ... }
@@ -452,7 +457,7 @@ public class ServiceSpecialized extends ServiceOriginal { ... }</code></pre>
       <section class="slide-light">
         <h1>6. DYNAMIC DEFAULT // LÖSUNG IM CODE</h1>
         <div class="repo-bar">
-          <strong>Paket:</strong> <code>...advanced.dynamicdefault</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>DynamicDefaultTest</code> &nbsp;|&nbsp; <strong>UI:</strong> <code>/api/advanced/dynamic-default</code>
+          <strong>Package:</strong> <code>at.gepardec.training.cdi.advanced.dynamicdefault</code> &nbsp;|&nbsp; <strong>Unit-Test:</strong> <code>DynamicDefaultTest</code> &nbsp;|&nbsp; <strong>Web-UI (WildFly):</strong> <a href="http://localhost:8080/cditraining/api/advanced/dynamic-default" target="_blank">/api/advanced/dynamic-default</a>
         </div>
         <div class="cols-2">
           <div>
@@ -460,6 +465,7 @@ public class ServiceSpecialized extends ServiceOriginal { ... }</code></pre>
 public class ServiceProducer {
   @Inject @ServiceOneQualifier Service one;
   @Inject @ServiceTwoQualifier Service two;
+  private String type = "ServiceTwo"; // via Setter
 
   @Produces @RequestScoped @Default
   Service createService() {
@@ -496,29 +502,59 @@ public class ServiceProducer {
         </aside>
       </section>
 
-      <!-- ==================== BLOCK C ==================== -->
+      <!-- ==================== LOOKUP & REGISTRAR ==================== -->
       <section class="section-divider">
-        <h1>Block C: Lookup &amp; Registrar</h1>
+        <h1>Lookup &amp; Registrar</h1>
       </section>
 
-      <!-- 7. Instance<T>: Konzept & Lösung -->
-      <section class="slide-dark">
-        <h1>7. INSTANCE&lt;T&gt; // KONZEPT &amp; LÖSUNG</h1>
-        <div class="repo-bar">
-          <strong>Paket:</strong> <code>...advanced.instance</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>InstanceTest</code> &nbsp;|&nbsp; <strong>UI:</strong> <code>/api/advanced/instance</code>
+      <!-- 7. Instance<T>: Konzept -->
+      <section class="slide-light">
+        <h1>7. INSTANCE&lt;T&gt; // KONZEPT</h1>
+        <div class="pattern-grid">
+          <div class="pattern-box">
+            <h2>// Situation</h2>
+            <p>Mehrere Subtypen oder Qualifier in einer Klassenhierarchie.</p>
+          </div>
+          <div class="pattern-box">
+            <h2>// Problem</h2>
+            <p>Statisches <code>@Inject</code> kann erst zur Laufzeit gefiltert werden.</p>
+          </div>
+          <div class="pattern-box">
+            <h2>// Lösung</h2>
+            <p><code>@Any Instance&lt;T&gt;</code> injizieren &amp; dynamisch via <code>.select(...)</code> wählen.</p>
+          </div>
         </div>
-        <pre class="gepardec-code"><code class="language-java" data-trim>@Inject @Any private Instance&lt;BeanParent&gt; instances;
+        <ul class="gepardec-list" style="margin-top: 22px;">
+          <li><strong>Wichtig:</strong> Ohne <code>@Any</code> filtert <code>Instance&lt;T&gt;</code> nur auf <code>@Default</code>-Beans</li>
+          <li><strong>Einsatz:</strong> Plugin-Architekturen oder dynamische Filterung über Subtypen/Qualifier</li>
+        </ul>
+        <aside class="notes">
+          <ul>
+            <li>Instance&lt;T&gt; ist der programmatische Einstieg in den CDI-Container, wenn @Inject zur Compile-Zeit zu starr ist.</li>
+            <li>Wichtig: @Any am Injection-Point nicht vergessen, sonst werden Beans mit eigenem Qualifier nicht gefunden.</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- 7. Instance<T>: Lösung im Training -->
+      <section class="slide-dark">
+        <h1>7. INSTANCE&lt;T&gt; // LÖSUNG IM CODE</h1>
+        <div class="repo-bar">
+          <strong>Package:</strong> <code>at.gepardec.training.cdi.advanced.instance</code> &nbsp;|&nbsp; <strong>Unit-Test:</strong> <code>InstanceTest</code> &nbsp;|&nbsp; <strong>Web-UI (WildFly):</strong> <a href="http://localhost:8080/cditraining/api/advanced/instance" target="_blank">/api/advanced/instance</a>
+        </div>
+        <pre class="gepardec-code"><code class="language-java" data-trim>@Inject @Any
+private Instance&lt;BeanParent&gt; instances;
 
 // Dynamischer Lookup über Subtyp oder AnnotationLiteral:
 Instance&lt;BeanChild&gt; child = instances.select(BeanChild.class);
 Instance&lt;BeanParent&gt; second = instances.select(new SecondLiteral());</code></pre>
-        <ul class="gepardec-list" style="margin-top: 16px;">
-          <li><strong>Wozu?</strong> Programmatische Auswahl aus Klassenhierarchien (<code>BeanParent</code> / <code>BeanChild</code> / <code>SecondBeanChild</code>) zur Laufzeit</li>
+        <ul class="gepardec-list" style="margin-top: 18px;">
+          <li>Filtert zur Laufzeit gezielt aus der Hierarchie (<code>BeanParent</code>, <code>BeanChild</code>, <code>SecondBeanChild</code>)</li>
         </ul>
         <aside class="notes">
           <ul>
-            <li>Instance<T> ist ideal für Plugin-Architekturen oder Klassenhierarchien, wenn erst zur Laufzeit gefiltert werden kann.</li>
-            <li>Wichtig: @Any am Injection-Point nicht vergessen, sonst sucht Instance nur nach @Default-Beans.</li>
+            <li>In InstanceController und InstanceTest wird gezeigt, wie .select(...) nach Subtyp (BeanChild.class) und Qualifier-Literal (SecondLiteral) filtert.</li>
+            <li>Überleitung zu Pattern 8: Was passiert mit @Dependent-Beans, die man sich so holt? -> Memory Leak ohne destroy()!</li>
           </ul>
         </aside>
       </section>
@@ -551,7 +587,7 @@ Instance&lt;BeanParent&gt; second = instances.select(new SecondLiteral());</code
       <section class="slide-dark">
         <h1>8. LOOKUP FACTORY // LÖSUNG IM CODE</h1>
         <div class="repo-bar">
-          <strong>Paket:</strong> <code>...advanced.lookupfactory</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>LookupFactoryTest</code> &nbsp;|&nbsp; <strong>UI:</strong> <code>/api/advanced/lookup-factory/A</code>
+          <strong>Package:</strong> <code>at.gepardec.training.cdi.advanced.lookupfactory</code> &nbsp;|&nbsp; <strong>Unit-Test:</strong> <code>LookupFactoryTest</code> &nbsp;|&nbsp; <strong>Web-UI (WildFly):</strong> <a href="http://localhost:8080/cditraining/api/advanced/lookup-factory/A" target="_blank">/api/advanced/lookup-factory/A</a>
         </div>
         <div class="cols-2">
           <div>
@@ -624,7 +660,7 @@ public class ServiceFactory {
       <section class="slide-dark">
         <h1>9. REGISTRAR // LÖSUNG IM CODE</h1>
         <div class="repo-bar">
-          <strong>Paket:</strong> <code>...advanced.registrar</code> &nbsp;|&nbsp; <strong>Test:</strong> <code>RegistrarTest</code> &nbsp;|&nbsp; <strong>UI:</strong> <code>/api/advanced/registrar</code>
+          <strong>Package:</strong> <code>at.gepardec.training.cdi.advanced.registrar</code> &nbsp;|&nbsp; <strong>Unit-Test:</strong> <code>RegistrarTest</code> &nbsp;|&nbsp; <strong>Web-UI (WildFly):</strong> <a href="http://localhost:8080/cditraining/api/advanced/registrar" target="_blank">/api/advanced/registrar</a>
         </div>
         <div class="cols-2">
           <div>
@@ -693,7 +729,10 @@ public class EventResultRegistrar {
 
       <!-- Abschluss -->
       <section class="closing-slide">
-        <h1>VIEL ERFOLG MIT CDI 4.0</h1>
+        <div style="display: flex; flex-direction: column; justify-content: center; padding: 100px 80px;">
+          <h1 style="color: #FFC800; font-size: 92px; line-height: 1.08; margin-bottom: 32px;">FINAL BOSS DEFEATED: CONTAINER MASTERED</h1>
+          <p style="color: #FFFFFF; font-size: 40px; line-height: 1.35; margin: 0;">Proxies gezähmt, @Dependent-Leaks vernichtet &ndash; jetzt geh raus und injiziere weise.</p>
+        </div>
         <div class="right-logo">
           <img src="./assets/Logos/gepardec-claim-positiv.svg" alt="Gepardec Logo">
         </div>
