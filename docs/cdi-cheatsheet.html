@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CDI 4.0 Cheat-Sheet (A4) – Gepardec Training</title>
+  <link rel="stylesheet" href="./slides/tokens.css">
+  <style>
+    :root {
+      --gp-black: #000000;
+      --gp-dark: #2B2B2B;
+      --gp-yellow: #FFC800;
+      --gp-border: #D9D9D9;
+      --gp-bg-soft: #F7F7F7;
+      --gp-code-bg: #1E1E1E;
+      --gp-code-fg: #F2F2F2;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #E5E5E5;
+      color: var(--gp-black);
+      font-family: 'Barlow', Arial, sans-serif;
+      font-size: 9pt;
+      line-height: 1.35;
+    }
+
+    .sheet {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto 20px auto;
+      padding: 10mm;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .sheet + .sheet {
+      break-before: page;
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        background: #FFFFFF;
+      }
+      .sheet {
+        width: auto;
+        min-height: 277mm;
+        margin: 0;
+        padding: 0;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+
+    /* Print-Hinweis-Leiste nur am Bildschirm */
+    .print-bar {
+      width: 210mm;
+      margin: 0 auto 14px auto;
+      padding: 10px 16px;
+      background: var(--gp-black);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 4px solid var(--gp-yellow);
+      font-size: 9.5pt;
+    }
+    .print-bar strong {
+      color: var(--gp-yellow);
+    }
+    .print-bar button {
+      background: var(--gp-yellow);
+      color: var(--gp-black);
+      border: none;
+      padding: 6px 14px;
+      font-family: 'Barlow Semi Condensed', Arial, sans-serif;
+      font-weight: 700;
+      font-style: italic;
+      font-size: 10pt;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    /* Gepardec Header */
+    .gp-header {
+      background: var(--gp-black);
+      color: #FFFFFF;
+      padding: 12px 16px;
+      border-bottom: 4px solid var(--gp-yellow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .gp-header-text h1 {
+      margin: 0;
+      font-family: 'Barlow Semi Condensed', Arial, sans-serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 20pt;
+      line-height: 1.05;
+      letter-spacing: 0.02em;
+      color: #FFFFFF;
+      text-transform: uppercase;
+    }
+    .gp-header-text h1 span {
+      color: var(--gp-yellow);
+    }
+    .gp-header-text p {
+      margin: 3px 0 0 0;
+      font-size: 8.5pt;
+      color: #D0D0D0;
+    }
+    .gp-header img {
+      height: 30px;
+      width: auto;
+    }
+
+    /* 2-Spalten-Raster */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+      flex: 1;
+      align-content: start;
+    }
+    .span-2 {
+      grid-column: 1 / -1;
+    }
+
+    /* Sektionen */
+    .card {
+      border-top: 3px solid var(--gp-black);
+      padding-top: 6px;
+    }
+    .card h2 {
+      margin: 0 0 6px 0;
+      font-family: 'Barlow Semi Condensed', Arial, sans-serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 12pt;
+      text-transform: uppercase;
+      color: var(--gp-black);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .card h2 .slash {
+      background: var(--gp-black);
+      color: var(--gp-yellow);
+      padding: 1px 6px;
+      font-size: 10.5pt;
+    }
+
+    p {
+      margin: 0 0 5px 0;
+    }
+
+    ul.gp-list {
+      margin: 0 0 6px 0;
+      padding: 0;
+      list-style: none;
+    }
+    ul.gp-list li {
+      position: relative;
+      padding-left: 14px;
+      margin-bottom: 4px;
+    }
+    ul.gp-list li::before {
+      content: "//";
+      position: absolute;
+      left: 0;
+      top: 0;
+      font-family: 'Barlow Semi Condensed', Arial, sans-serif;
+      font-weight: 700;
+      font-style: italic;
+      color: var(--gp-dark);
+    }
+
+    code {
+      font-family: 'Courier New', monospace;
+      font-size: 8pt;
+      background: #EFEFEF;
+      color: var(--gp-black);
+      padding: 1px 3px;
+    }
+
+    pre {
+      margin: 4px 0 6px 0;
+      padding: 7px 9px;
+      background: var(--gp-code-bg);
+      color: var(--gp-code-fg);
+      border-left: 4px solid var(--gp-yellow);
+      font-family: 'Courier New', monospace;
+      font-size: 7.4pt;
+      line-height: 1.3;
+      white-space: pre-wrap;
+    }
+    pre .kw { color: #FFC800; font-weight: bold; }
+    pre .cm { color: #9E9E9E; }
+
+    /* Tabellen */
+    table.gp-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 3px 0 6px 0;
+      font-size: 8pt;
+    }
+    table.gp-table th {
+      background: var(--gp-black);
+      color: #FFFFFF;
+      text-align: left;
+      padding: 4px 6px;
+      font-family: 'Barlow Semi Condensed', Arial, sans-serif;
+      font-style: italic;
+      font-weight: 700;
+      text-transform: uppercase;
+      border-bottom: 2px solid var(--gp-yellow);
+    }
+    table.gp-table td {
+      padding: 4px 6px;
+      border-bottom: 1px solid var(--gp-border);
+      vertical-align: top;
+    }
+    table.gp-table tr:nth-child(even) td {
+      background: var(--gp-bg-soft);
+    }
+
+    /* Hinweisbox */
+    .callout {
+      background: var(--gp-bg-soft);
+      border-left: 4px solid var(--gp-yellow);
+      padding: 5px 8px;
+      margin-top: 4px;
+      font-size: 8.2pt;
+    }
+
+    /* Footer */
+    .gp-footer {
+      margin-top: 8px;
+      padding-top: 5px;
+      border-top: 1px solid var(--gp-border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 7.5pt;
+      color: #555555;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="print-bar no-print">
+    <div>
+      <strong>PDF-Export:</strong> Strg+P &rarr; <strong>Als PDF speichern</strong> &rarr; A4 Hochformat, Ränder <em>Standard</em>, <strong>Hintergrundgrafiken</strong> aktivieren.
+    </div>
+    <button onclick="window.print()">Als PDF drucken</button>
+  </div>
+
+  <!-- ==================== SEITE 1 ==================== -->
+  <section class="sheet">
+    <div>
+      <header class="gp-header">
+        <div class="gp-header-text">
+          <h1>CDI 4.0 <span>//</span> CHEAT-SHEET</h1>
+          <p>Jakarta EE 10 Kurzreferenz &middot; Java 21 &middot; WildFly 38 / Weld 5</p>
+        </div>
+        <img src="./slides/assets/Logos/gepardec-claim-negativ.svg" alt="Gepardec Logo">
+      </header>
+
+      <div class="grid-2">
+        <!-- 1. Bean Discovery & beans.xml -->
+        <article class="card">
+          <h2><span class="slash">// 1</span> Bean Discovery &amp; beans.xml</h2>
+          <p>In CDI 4.0 ist <strong><code>annotated</code></strong> der Standardmodus (auch bei leerer <code>beans.xml</code>). Nur Klassen mit <em>Bean-Defining Annotation</em> werden Beans.</p>
+          <pre>&lt;<span class="kw">beans</span> xmlns="https://jakarta.ee/xml/ns/jakartaee"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
+         https://jakarta.ee/xml/ns/jakartaee/beans_4_0.xsd"
+       bean-discovery-mode="<span class="kw">annotated</span>" version="4.0"/&gt;</pre>
+          <ul class="gp-list">
+            <li><code>annotated</code> <strong>(Default):</strong> Nur explizit annotierte Klassen (z. B. <code>@ApplicationScoped</code>, <code>@Dependent</code>).</li>
+            <li><code>all</code>: Jede Klasse mit Default-Konstruktor wird <code>@Dependent</code>.</li>
+            <li><code>none</code>: CDI-Discovery für dieses Archiv deaktiviert.</li>
+          </ul>
+        </article>
+
+        <!-- 3. Injection & Lifecycle -->
+        <article class="card">
+          <h2><span class="slash">// 2</span> Injection &amp; Lifecycle</h2>
+          <pre><span class="kw">@ApplicationScoped</span>
+public class OrderService {
+    private final PaymentService payments;
+
+    <span class="kw">@Inject</span> <span class="cm">// Constructor Injection (empfohlen)</span>
+    public OrderService(PaymentService payments) {
+        this.payments = payments;
+    }
+
+    <span class="kw">@PostConstruct</span>
+    void init() { <span class="cm">/* NACH DI ausgeführt */</span> }
+
+    <span class="kw">@PreDestroy</span>
+    void cleanup() { <span class="cm">/* VOR Zerstörung */</span> }
+}</pre>
+          <ul class="gp-list">
+            <li><strong>Konstruktor vs. <code>@PostConstruct</code>:</strong> Im Konstruktor sind <code>@Inject</code>-Felder noch <code>null</code>!</li>
+            <li><strong>Lazy Instantiation:</strong> Normal-Scoped Beans werden erst beim ersten Methodenaufruf erzeugt.</li>
+          </ul>
+        </article>
+
+        <!-- 2. Scopes auf einen Blick (volle Breite) -->
+        <article class="card span-2">
+          <h2><span class="slash">// 3</span> Scopes auf einen Blick</h2>
+          <table class="gp-table">
+            <thead>
+              <tr>
+                <th>Scope</th>
+                <th>Lebensdauer</th>
+                <th>Proxy</th>
+                <th>Lazy</th>
+                <th>Typischer Einsatz</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>@RequestScoped</code></td>
+                <td>Ein HTTP-Request (oder aktiver <code>RequestContext</code>)</td>
+                <td>Ja</td>
+                <td>Ja</td>
+                <td>Controller, Request-spezifische Daten</td>
+              </tr>
+              <tr>
+                <td><code>@SessionScoped</code></td>
+                <td>Eine HTTP-Session (Bean muss <code>Serializable</code> sein)</td>
+                <td>Ja</td>
+                <td>Ja</td>
+                <td>Benutzer-Session, Warenkorb</td>
+              </tr>
+              <tr>
+                <td><code>@ApplicationScoped</code></td>
+                <td>Gesamte Laufzeit der Anwendung (1&times; pro Container)</td>
+                <td>Ja</td>
+                <td>Ja</td>
+                <td>Zustandslose Services, Caches, Registrare</td>
+              </tr>
+              <tr>
+                <td><code>@ConversationScoped</code></td>
+                <td>Manuell gesteuert (<code>Conversation.begin()</code>/<code>end()</code>)</td>
+                <td>Ja</td>
+                <td>Ja</td>
+                <td>Mehrstufige JSF-Wizards</td>
+              </tr>
+              <tr>
+                <td><code>@Dependent</code></td>
+                <td><strong>Default-Scope.</strong> Gebunden an besitzende Bean</td>
+                <td>Nein</td>
+                <td>Nein</td>
+                <td>Leichtgewichtige Helfer, Producer-Rückgaben</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="callout">
+            <strong>Thread-Safety &amp; Concurrency:</strong> Normal Scopes sind <strong>nicht</strong> thread-safe. In eigenen Worker-Threads sind nur <code>@ApplicationScoped</code> und <code>@Dependent</code> aktiv &ndash; Zugriff auf <code>@RequestScoped</code> wirft eine <code>ContextNotActiveException</code>. Lösung: Daten vorab extrahieren oder <code>ManagedExecutor</code> nutzen.
+          </div>
+        </article>
+
+        <!-- 4. Bean-Auswahl & Erweiterung (volle Breite) -->
+        <article class="card span-2">
+          <h2><span class="slash">// 4</span> Bean-Auswahl &amp; Erweiterung (Entscheidungshilfe)</h2>
+          <table class="gp-table">
+            <thead>
+              <tr>
+                <th>Mechanismus</th>
+                <th>Wann verwenden?</th>
+                <th>Besonderheit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>@Qualifier</code></td>
+                <td>Mehrere gleichberechtigte Implementierungen eines Interfaces</td>
+                <td>Typ-sichere Auswahl direkt an der Injection-Stelle</td>
+              </tr>
+              <tr>
+                <td><code>@Produces</code> / <code>@Disposes</code></td>
+                <td>Fremdklassen ohne CDI-Annotationen, dynamischer Default</td>
+                <td><code>@Disposes</code> räumt Ressourcen am Scope-Ende sauber auf</td>
+              </tr>
+              <tr>
+                <td><code>@Alternative</code></td>
+                <td>Austausch einer Implementierung (z. B. Dev vs. Prod)</td>
+                <td>Aktivierung per <code>@Priority</code> oder <code>beans.xml</code>; Original bleibt injizierbar</td>
+              </tr>
+              <tr>
+                <td><code>@Specializes</code></td>
+                <td>Vollständiges Überschreiben per Vererbung</td>
+                <td>Original-Bean wird komplett deaktiviert (auch per Qualifier nicht erreichbar)</td>
+              </tr>
+              <tr>
+                <td><code>Instance&lt;T&gt;</code></td>
+                <td>Programmatischer Lookup zur Laufzeit / Iterieren</td>
+                <td>Bei <code>@Dependent</code> explizit <code>instance.destroy(bean)</code> aufrufen (Leak-Schutz)!</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+      </div>
+    </div>
+
+    <footer class="gp-footer">
+      <span>Gepardec IT Services GmbH &middot; CDI 4.0 Training</span>
+      <span>Seite 1 / 2</span>
+    </footer>
+  </section>
+
+  <!-- ==================== SEITE 2 ==================== -->
+  <section class="sheet">
+    <div>
+      <header class="gp-header">
+        <div class="gp-header-text">
+          <h1>CDI 4.0 <span>//</span> CHEAT-SHEET</h1>
+          <p>Aspekte, Events, CDI Lite vs. Full &amp; Offizielle Ressourcen</p>
+        </div>
+        <img src="./slides/assets/Logos/gepardec-claim-negativ.svg" alt="Gepardec Logo">
+      </header>
+
+      <div class="grid-2">
+        <!-- 5. Interceptors vs. Decorators (volle Breite) -->
+        <article class="card span-2">
+          <h2><span class="slash">// 5</span> Interceptors vs. Decorators</h2>
+          <table class="gp-table">
+            <thead>
+              <tr>
+                <th>Merkmal</th>
+                <th><code>@Interceptor</code></th>
+                <th><code>@Decorator</code></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Zweck</strong></td>
+                <td>Technischer Querschnittsaspekt (Logging, Security, Timing, TX)</td>
+                <td>Fachliche Erweiterung eines konkreten Interfaces</td>
+              </tr>
+              <tr>
+                <td><strong>Kenntnis der Fachlogik</strong></td>
+                <td>Keine &ndash; arbeitet generisch mit <code>InvocationContext</code></td>
+                <td>Kennt das dekorierte Interface via <code>@Inject @Delegate</code></td>
+              </tr>
+              <tr>
+                <td><strong>Bindung</strong></td>
+                <td>Über eigene <code>@InterceptorBinding</code>-Annotation</td>
+                <td>Implementiert dasselbe Interface (meist <code>abstract class</code>)</td>
+              </tr>
+              <tr>
+                <td><strong>Aktivierung</strong></td>
+                <td><code>@Priority(...)</code> auf Klasse (empfohlen) oder <code>beans.xml</code></td>
+                <td><code>@Priority(...)</code> auf Klasse (empfohlen) oder <code>beans.xml</code></td>
+              </tr>
+              <tr>
+                <td><strong>Ausführungsreihenfolge</strong></td>
+                <td>Läuft <strong>vor</strong> Decorators</td>
+                <td>Läuft <strong>nach</strong> Interceptors (direkt vor Ziel-Bean)</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+
+        <!-- 6. Events -->
+        <article class="card">
+          <h2><span class="slash">// 6</span> Events (Synchron, Asynchron &amp; Startup)</h2>
+          <pre><span class="cm">// Feuern</span>
+<span class="kw">@Inject</span> Event&lt;OrderCreated&gt; orderEvent;
+orderEvent.fire(new OrderCreated(id));      <span class="cm">// Synchron</span>
+orderEvent.fireAsync(new OrderCreated(id)); <span class="cm">// Asynchron</span>
+
+<span class="cm">// Beobachten</span>
+void onSync(<span class="kw">@Observes</span> OrderCreated e) { ... }
+void onAsync(<span class="kw">@ObservesAsync</span> OrderCreated e) { ... }
+
+<span class="cm">// CDI 4.0: Natives Startup-Event</span>
+void onStart(<span class="kw">@Observes</span> jakarta.enterprise.event.Startup e) { ... }</pre>
+          <ul class="gp-list">
+            <li><code>fire()</code> blockiert, bis alle synchronen Observer fertig sind.</li>
+            <li><code>fireAsync()</code> liefert eine <code>CompletionStage&lt;T&gt;</code> und läuft im eigenen Thread (<code>@RequestScoped</code> ist dort <strong>nicht</strong> aktiv).</li>
+            <li><code>Reception.IF_EXISTS</code> benachrichtigt nur bereits existierende Bean-Instanzen.</li>
+          </ul>
+        </article>
+
+        <!-- 7. CDI Lite vs. CDI Full -->
+        <article class="card">
+          <h2><span class="slash">// 7</span> CDI 4.0: CDI Lite vs. CDI Full</h2>
+          <p>CDI 4.0 teilt die Spezifikation in zwei Profile:</p>
+          <ul class="gp-list">
+            <li><strong>CDI Lite (Build-Time):</strong> Schlankes Subset für Build-Time-Processing &amp; GraalVM Native Image (z. B. <strong>Quarkus</strong>, <strong>Micronaut</strong>). Nutzt reflection-freie <strong><code>BuildCompatibleExtension</code></strong> (<code>@Discovery</code>, <code>@Enhancement</code>, <code>@Synthesis</code>).</li>
+            <li><strong>CDI Full (Runtime):</strong> Vollständiger Jakarta-EE-Umfang inkl. dynamischer Laufzeit-Features (z. B. <strong>WildFly</strong>, <strong>Open Liberty</strong>, <strong>GlassFish</strong>). Nutzt klassische <strong>Portable <code>Extension</code></strong> (z. B. für Custom Scopes via <code>AfterBeanDiscovery</code>).</li>
+          </ul>
+          <div class="callout">
+            <strong>Custom Scope:</strong> Benötigt Annotation (<code>@NormalScope</code>), <code>Context</code>-Implementierung und Registrierung über eine Portable <code>Extension</code> in <code>META-INF/services/jakarta.enterprise.inject.spi.Extension</code>.
+          </div>
+        </article>
+
+        <!-- 8. Offizielle Ressourcen (volle Breite) -->
+        <article class="card span-2">
+          <h2><span class="slash">// 8</span> Weiterführende offizielle Ressourcen</h2>
+          <table class="gp-table">
+            <tbody>
+              <tr>
+                <td><strong>CDI 4.0 Spezifikation (HTML, PDF, Schemas)</strong></td>
+                <td><code>https://jakarta.ee/specifications/cdi/4.0/</code></td>
+              </tr>
+              <tr>
+                <td><strong>CDI 4.0 API Javadoc</strong></td>
+                <td><code>https://jakarta.ee/specifications/cdi/4.0/apidocs/</code></td>
+              </tr>
+              <tr>
+                <td><strong>Weld 5 Referenzdokumentation (WildFly &amp; Weld SE)</strong></td>
+                <td><code>https://weld.cdi-spec.org/documentation/</code></td>
+              </tr>
+              <tr>
+                <td><strong>Jakarta EE Tutorial (CDI Lite &amp; CDI Full)</strong></td>
+                <td><code>https://eclipse-ee4j.github.io/jakartaee-tutorial/</code></td>
+              </tr>
+              <tr>
+                <td><strong>Trainings-Repository &amp; Übungen</strong></td>
+                <td><code>https://github.com/Gepardec/cdi-training</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+      </div>
+    </div>
+
+    <footer class="gp-footer">
+      <span>Gepardec IT Services GmbH &middot; CDI 4.0 Training</span>
+      <span>Seite 2 / 2</span>
+    </footer>
+  </section>
+
+</body>
+</html>
