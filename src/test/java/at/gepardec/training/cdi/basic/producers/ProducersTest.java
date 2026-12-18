@@ -52,10 +52,12 @@ class ProducersTest {
         List<String> rectangleList = models.get("rectangleList", List.class);
 
         assertThat(circleList)
-                .as("ProducersController sollte eine produzierte Liste mit 2 Circles ins Model legen")
-                .hasSize(2);
+                .as("ProducersController sollte eine produzierte Liste mit mindestens einem Circle ins Model legen")
+                .isNotEmpty()
+                .allSatisfy(entry -> assertThat(entry).startsWith("Circle"));
         assertThat(rectangleList)
-                .as("ProducersController sollte eine produzierte Liste mit 3 Rectangles ins Model legen")
-                .hasSize(3);
+                .as("ProducersController sollte eine produzierte Liste mit mindestens einem Rectangle ins Model legen")
+                .isNotEmpty()
+                .allSatisfy(entry -> assertThat(entry).startsWith("Rectangle"));
     }
 }

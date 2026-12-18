@@ -1,10 +1,6 @@
 <ui:composition template="/WEB-INF/layout/layout.xhtml" xmlns="http://www.w3.org/1999/xhtml"
     xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
 >
-    <!--@elvariable id="circleList" type="java.util.List"-->
-    <!--@elvariable id="rectangleList" type="java.util.List"-->
-    <!--@elvariable id="producedString" type="java.util.String"-->
-    <!--@elvariable id="producedBean" type="java.lang.Object"-->
 
     <ui:param name="verticallyCentered" value="false" />
 
@@ -133,8 +129,8 @@
 
                     <p>
                         <b>c)</b>
-                        Implement a class named <code>EventDataObserver</code> which implements a observer method
-                        which is invoked for both of your implement event types and logs a simple message.
+                        Implement the observer method in <code>EventObserver</code> (with <code>@Observes EventData</code>)
+                        which is invoked for both of your implemented event types and logs a simple message.
                     </p>
 
                     <p>

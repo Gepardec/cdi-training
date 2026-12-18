@@ -11,7 +11,7 @@ public class CdiUri {
 
     private static final String SPEC_URI = "https://jakarta.ee/specifications/cdi/4.0/jakarta-cdi-spec-4.0.html";
 
-    private static final String JEE_TUTORIAL_INITIALIZATION = "https://javaee.github.io/tutorial/cdi-basic014.html";
+    private static final String JEE_TUTORIAL_INITIALIZATION = "https://eclipse-ee4j.github.io/jakartaee-tutorial/";
 
     public String getCdiOrgUri() {
         return CDI_ORG_URI;

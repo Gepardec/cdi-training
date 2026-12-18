@@ -44,8 +44,8 @@
                 <div class="col">
                     <h4>Situation</h4>
                     <p>
-                        An application needs o be able to control the lifecycle and lifetime of CDI beans to ensure that
-                        CDI beans are the same instance wihtin a single execution but different instances for different executions.
+                        An application needs to be able to control the lifecycle and lifetime of CDI beans to ensure that
+                        CDI beans are the same instance within a single execution but different instances for different executions.
                     </p>
 
                     <hr class="my-3"/>
@@ -69,7 +69,7 @@
                 <div class="col">
                     <h4>Solution</h4>
                     <p>
-                        We implement a cusom CDI scope/context which lifetime we can control. CDI beans will be bound to
+                        We implement a custom CDI scope/context whose lifetime we can control. CDI beans will be bound to
                         the custom scope and live as long as the underlying CDI context is active and will be destroyed afterwards.
                     </p>
 

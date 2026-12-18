@@ -1,8 +1,10 @@
 package at.gepardec.training.cdi.basic.events;
 
 import at.gepardec.training.cdi.LoggerProducer;
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
+import org.jboss.weld.junit5.auto.ActivateScopes;
 import org.jboss.weld.junit5.auto.AddBeanClasses;
 import org.jboss.weld.junit5.auto.EnableAutoWeld;
 import org.junit.jupiter.api.Tag;
@@ -18,17 +20,31 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 @Tag("exercise")
 @EnableAutoWeld
+@ActivateScopes(RequestScoped.class)
 @AddBeanClasses({
+        EventsController.class,
         EventObserver.class,
         LoggerProducer.class
 })
 class EventsTest {
 
     @Inject
+    EventsController controller;
+
+    @Inject
     Event<String> textEvent;
 
     @Inject
     EventObserver eventObserver;
+
+    @Test
+    void controller_shouldFireSyncStringEvent() {
+        controller.get();
+
+        assertThat(eventObserver.getReceivedMessages())
+                .as("EventsController.get() muss ein synchrones String-Event feuern und EventObserver muss es per @Observes String empfangen")
+                .isNotEmpty();
+    }
 
     @Test
     void asyncEvent_shouldBeDeliveredWithoutExistingObserverInstance() throws Exception {
