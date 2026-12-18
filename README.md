@@ -45,7 +45,7 @@ Additionally, to the CDI basics, this sample application provides implementation
 
 This repository provides interactive Reveal.js slide decks under `docs/slides/` (see [docs/slides/README.md](docs/slides/README.md) for usage and PDF export) and a compact cheat sheet:
 
-- [CDI 4.0 Cheat Sheet](CheatSheet.md)  
+- [CDI 4.0 Cheat Sheet (Markdown)](CheatSheet.md) | [A4 Print / PDF (Gepardec Design)](docs/cdi-cheatsheet.html)  
   Quick reference for scopes, bean selection, interceptors/decorators, events, and CDI Lite vs. Full.
 - [CDI 4.0 Basics Slides](docs/slides/cdi-basics.html)  
   Introduction, core concepts, and exercises for Part 1.
