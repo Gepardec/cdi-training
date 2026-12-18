@@ -18,7 +18,9 @@ Dieser Trainingsplan fasst den Ablauf, die Lernziele und die Übungen zusammen, 
     - `mvn test` (nur die laufenden Advanced-Demonstrationen; Basic-Übungen mit `@Tag("exercise")` werden für normale Builds übersprungen)
 - **Setup & Build:** siehe [README.md](README.md)
 - **Musterlösungen:** siehe [Solutions.md](Solutions.md)
-- **Folien:** [CDI Introduction](cdi-introduction-v1.3.pdf), [CDI Specs](cdi-specifications-v1.0.pdf)
+- **Cheat-Sheet:** siehe [CheatSheet.md](CheatSheet.md)
+- **Folien:** [CDI 4.0 Basics (Reveal.js)](docs/slides/cdi-basics.html), [CDI 4.0 Advanced (Reveal.js)](docs/slides/cdi-advanced.html) (Bedienung & PDF-Export: [docs/slides/README.md](docs/slides/README.md))
+- **Offizielle Dokumentation:** [CDI 4.0 Spec](https://jakarta.ee/specifications/cdi/4.0/), [CDI 4.0 Javadoc](https://jakarta.ee/specifications/cdi/4.0/apidocs/), [Weld 5 Guide](https://weld.cdi-spec.org/documentation/), [Jakarta EE Tutorial](https://eclipse-ee4j.github.io/jakartaee-tutorial/)
 
 ---
 

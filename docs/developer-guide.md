@@ -142,10 +142,10 @@ context they are used for.
   The directory for commonly used javascript modules, which can be used in any page and other javascript modules.
 * `/tags`  
   The directory for javascript modules used by JSF tags.
-* `/basic/<mp_spec>`
-  The directory for all basic examples javascript modules of a specification.
-* `/advanced/<mp_spec>`
-  The directory for all advanced examples javascript modules of a specification.
+* `/basic/<cdi_topic>`
+  The directory for all basic examples javascript modules of a CDI topic.
+* `/advanced/<cdi_topic>`
+  The directory for all advanced examples javascript modules of a CDI topic.
 
 Javascript modules are implement at least in the following way.
 
@@ -181,13 +181,13 @@ Javascript modules are used in a xhtml page the following way.
 <ui:define name="bottom"> 
     <!-- The used javascript is a javascript module -->
     <script type="module">
-        // '#{pathHelper.buildResourcePath("/js/mp.js")}' is a EL-Expression which gets resolved to ''/mptraining/resources/js/mp.js''
+        // '#{pathHelper.buildResourcePath("/js/app.js")}' is an EL-Expression which gets resolved to '/cditraining/resources/js/app.js'
         // Imports your modules
-        import mp from '#{pathHelper.buildResourcePath("/js/mp.js")}'
-        import myModule from '#{pathHelper.buildResourcePath("/js/basic/<MP_SPEC>/myModule.js")}'
+        import app from '#{pathHelper.buildResourcePath("/js/app.js")}'
+        import myModule from '#{pathHelper.buildResourcePath("/js/basic/<cdi_topic>/myModule.js")}'
 
         // Initializes your javascript module once per page load
-        mp.registerOnLoad(() => myModule.init({
+        app.registerOnLoad(() => myModule.init({
             ...
         }));
     </script>

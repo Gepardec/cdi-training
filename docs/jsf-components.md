@@ -4,7 +4,7 @@
 
 The custom JSF tags implement GUI components which are used globally.
 
-`xmlns:tag="http://tags.microprofile.training.gepardec.com"`
+`xmlns:tag="http://tags.cdi.training.gepardec.com"`
 
 ### Button
 
@@ -94,12 +94,12 @@ Attributes:
    The rendered flag
 
 ```xml
-<tag:card id="indexExampleMpHealth" title="First part">
+<tag:card id="indexExampleInjection" title="First part">
     <ui:define name="body">
         <p>...</p>
     </ui:define>
     <ui:define name="buttons">
-        <tag:button id="toMpHealthExample" text="Go to example" path="/basic/health"/>
+        <tag:button id="toInjectionExample" text="Go to example" path="/basic/inject/field"/>
     </ui:define>
 </tag:card>
 ```

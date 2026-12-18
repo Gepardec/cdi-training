@@ -34,22 +34,34 @@ Additionally, to the CDI basics, this sample application provides implementation
    How to use a registrar to capture asynchronous execution results, which are needed by other parts of the application?
 6. **Startup-Event**  
    How to notify the application that the application has started?
-7. **Lookup-Factory**  
+7. **Instance&lt;T&gt;**  
+   How to perform programmatic CDI bean lookups at runtime using `Instance<T>` and filter by type or qualifier?
+8. **Lookup-Factory**  
    How to implement a factory to encapsulate the CDI programmatic bean lookup and how to manage `@Dependent` scoped beans properly?
+9. **Custom Scope**  
+   How to implement and register a custom CDI scope (`@ExecutionScoped`) with a `Context`, interceptor, and portable `Extension`?
 
 ## Resources
 
-This repository provides the following PDF slides:
+This repository provides interactive Reveal.js slide decks under `docs/slides/` (see [docs/slides/README.md](docs/slides/README.md) for usage and PDF export) and a compact cheat sheet:
 
-- [CDI Introduction](cdi-introduction-v1.3.pdf)  
-  An introduction to CDI.
-- [CDI Specs](cdi-specifications-v1.0.pdf)  
-  A theoretical insight into the CDI specs scopes, interceptors, decorators and events.
+- [CDI 4.0 Cheat Sheet](CheatSheet.md)  
+  Quick reference for scopes, bean selection, interceptors/decorators, events, and CDI Lite vs. Full.
+- [CDI 4.0 Basics Slides](docs/slides/cdi-basics.html)  
+  Introduction, core concepts, and exercises for Part 1.
+- [CDI 4.0 Advanced Slides](docs/slides/cdi-advanced.html)  
+  Real-world patterns, decision matrix, and exercises for Part 2.
 
-The following resources are useful when implementing CDI backed applications:
+The following official resources are useful when implementing CDI-backed applications:
 
 - [CDI 4.0 Specification](https://jakarta.ee/specifications/cdi/4.0/)  
-  The official CDI 4.0 specification of Jakarta EE.
+  The official CDI 4.0 specification of Jakarta EE (HTML, PDF, and XML schemas).
+- [CDI 4.0 API Javadoc](https://jakarta.ee/specifications/cdi/4.0/apidocs/)  
+  Official API documentation for `jakarta.enterprise.*` and `jakarta.inject.*`.
+- [Weld 5 Reference Documentation](https://weld.cdi-spec.org/documentation/)  
+  Reference guide for Weld 5 (the CDI 4.0 reference implementation used in WildFly and Weld SE).
+- [Jakarta EE Tutorial](https://eclipse-ee4j.github.io/jakartaee-tutorial/) & [Jakarta EE Examples](https://github.com/eclipse-ee4j/jakartaee-examples)  
+  Official tutorial chapters on CDI Lite & CDI Full with runnable examples.
 
 ## Used Tools
 

@@ -10,7 +10,9 @@ Für eine zuverlässige Darstellung aller lokalen Schriften und SVG-Assets einen
 python3 -m http.server 8000
 ```
 
-Anschließend im Browser öffnen: `http://localhost:8000`
+Anschließend im Browser öffnen:
+- Basics: `http://localhost:8000/cdi-basics.html`
+- Advanced: `http://localhost:8000/cdi-advanced.html`
 
 ---
 
@@ -31,6 +33,6 @@ Anschließend im Browser öffnen: `http://localhost:8000`
 ## PDF-Export
 
 1. Die URL im Browser um `?print-pdf` erweitern:
-   `http://localhost:8000/?print-pdf`
+   `http://localhost:8000/cdi-basics.html?print-pdf` (bzw. `cdi-advanced.html?print-pdf`)
 2. Im Browser den Druckdialog öffnen (`Strg + P` / `Cmd + P`).
 3. Als Ziel **„Als PDF speichern“** wählen, Layout **Querformat**, Ränder **Keine** und **Hintergrundgrafiken** aktivieren.
